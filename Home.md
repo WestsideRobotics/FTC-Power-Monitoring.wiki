@@ -290,6 +290,21 @@ This status (True or False) can also be displayed as Telemetry text.
 
 <p align="right"><i>[[Return to Top|https://github.com/WestsideRobotics/FTC-Power-Monitoring/wiki#FTC-Power-Monitoring]]</i><p>
 
+## Current Limits
+
+Teams may believe an FTC robot can routinely handle up to 20 Amps overall, since the **battery's fuse** is rated at 20 Amps.
+
+Certainly not!  The fuse offers human safety, in case of a **short circuit**.  For example, if the red and black wires are allowed to touch, or a stripped power wire is shorted to ground.   With near-zero Resistance, the Current (I = V / R) spikes dangerously (towards "infinity").
+
+Serious issues can arise at far below 20 Amps of robot current draw -- that's 240 Watts (nominal) of power consumption.  Limits exist at the component level, throughout the FTC control system, varying with:
+- **peak** power draw
+- **duration** and cycling
+- other conditions, including **heat** buildup
+
+Exceeding these limits can burn out motors and servos, and cause permanent damage to the REV Control Hub and Expansion Hub, overcoming their internal protections.
+
+<p align="right"><i>[[Return to Top|https://github.com/WestsideRobotics/FTC-Power-Monitoring/wiki#FTC-Power-Monitoring]]</i><p>
+
 ## Summary
 
 This article described FTC programming features to monitor the robot's electrical load.
