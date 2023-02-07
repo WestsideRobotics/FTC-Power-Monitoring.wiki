@@ -2,6 +2,8 @@
 
 # FTC Power Monitoring
 
+<i>2-7-2023 preliminary draft
+
 ## Introduction
 This article describes FTC programming features to monitor the robot's electrical load.
 
@@ -17,6 +19,8 @@ Electrical Power is the product of Voltage and Current:
 
 To monitor power, you can separately monitor or estimate the **voltage** and **current** levels.
 
+<p align="right"><i>[[Return to Top|https://github.com/WestsideRobotics/FTC-Power-Monitoring/wiki#FTC-Power-Monitoring]]</i><p>
+
 ## Monitoring Voltage 
 
 Voltage is provided by the robot's 12V battery and is generally uniform throughout the DC motor controllers.  Voltage tends to decrease with higher or longer load on the battery.
@@ -25,15 +29,17 @@ The FTC [**SDK**](https://javadoc.io/static/org.firstinspires.ftc/RobotCore/8.1.
 
 In FTC Blocks, open the menu for Sensors, then VoltageSensor.  You will see only the following Block:
 
-image 030
+<p align="center">[[https://github.com/WestsideRobotics/FTC-Power-Monitoring/wiki/images/030-Blocks-menu-CH.png]]</p>
 
 If your robot has a configured REV Expansion Hub, this option will appear:
 
-image 035
+<p align="center">[[https://github.com/WestsideRobotics/FTC-Power-Monitoring/wiki/images/035-Blocks-menu-EH.png]]</p>
 
 <i>"Expansion Hub 2" indicates this Hub's **address** is 2.  The address can be changed in the FTC apps.</i>
 
 There are no device-specific voltage Blocks, since the DC motor controllers' voltage level is generally uniform.
+
+<p align="right"><i>[[Return to Top|https://github.com/WestsideRobotics/FTC-Power-Monitoring/wiki#FTC-Power-Monitoring]]</i><p>
 
 In Java, add this line to your class/interface import statements:
 
@@ -41,7 +47,7 @@ In Java, add this line to your class/interface import statements:
 
 Then declare a sensor object, inside the OpMode class, with any name you prefer:
 
--`private VoltageSensor myControlHubVoltageSensor;`
+- `private VoltageSensor myControlHubVoltageSensor;`
 
 or, for example,
 
@@ -69,11 +75,13 @@ or, for example,
 
 If you display this value as Telemetry, it should stay close to the reported battery level in the large green rectangle.  Slight variations may be due to rounding or timing differences.
 
-image 040
+<p align="center">[[https://github.com/WestsideRobotics/FTC-Power-Monitoring/wiki/images/040-DS-telemetry.png]]</p>
 
 Some FTC teams want only the robot's voltage level, to adjust other parameters for driving or mechanisms.  They hope to achieve more predictable performance, as the robot battery charge decreases during a match or changes from match to match.
 
 Other teams may be interested in the **power consumption** of one or more devices, thus monitoring or estimating both voltage and current values.
+
+<p align="right"><i>[[Return to Top|https://github.com/WestsideRobotics/FTC-Power-Monitoring/wiki#FTC-Power-Monitoring]]</i><p>
 
 ## Motor Current (FTC Blocks)
 
@@ -83,13 +91,15 @@ Current draw can vary within the overall control system, down to a single device
 
 In FTC Blocks, look under Actuators, DcMotor, Extended.
 
-image 100
+<p align="center">[[https://github.com/WestsideRobotics/FTC-Power-Monitoring/wiki/images/100-Blocks-current.png]]</p>
 
-The getCurrent() Block reads the current draw of the specified DC motor.
+The `getCurrent()` Block reads the current draw of the specified DC motor.
 
 The three other related Blocks allow you to set (and read) a **current limit**, above which the Boolean `isOverCurrent` changes from False to True.  This is a convenient way to identify when a motor is working "too hard".
 
 You are welcome to create your own custom thresholds using Variables.
+
+<p align="right"><i>[[Return to Top|https://github.com/WestsideRobotics/FTC-Power-Monitoring/wiki#FTC-Power-Monitoring]]</i><p>
 
 ## Motor Current (Java)
 
@@ -123,19 +133,23 @@ The other 3 related methods are:
 
 Besides robot protection, this feature could also be **used as a sensor** to detect resistance against a motor.  For example, the robot might purposely "square up" against a perimeter wall or game fixture.  Or a mechanism might reach a hard stop, indicated by a sharp increase in motor current.
 
+<p align="right"><i>[[Return to Top|https://github.com/WestsideRobotics/FTC-Power-Monitoring/wiki#FTC-Power-Monitoring]]</i><p>
+
 ## Datalogging Motor Power
 
 Motor loads change quickly, often faster than the human eye can observe its causes and electrical effects.  Datalogging is a powerful tool for evaluation, and easy to implement in FTC.  More information is available at [**this tutorial**](https://github.com/FIRST-Tech-Challenge/FtcRobotController/wiki/Datalogging).
 
-image 120
+<p align="center">[[https://github.com/WestsideRobotics/FTC-Power-Monitoring/wiki/images/120-datalogging.png]]</p>
 
 Imagine a chart of motor power consumption, with **time-stamps**, compared to a video of a robot testbed action or sequence (or a  test match).  You can follow along with the action, observing the charted **actual** voltage and motor current, as it happens.  No more guesswork.  **Now that's power!**
+
+<p align="right"><i>[[Return to Top|https://github.com/WestsideRobotics/FTC-Power-Monitoring/wiki#FTC-Power-Monitoring]]</i><p>
 
 ## Servo Stall Current
 
 The FTC [**SDK**](https://javadoc.io/static/org.firstinspires.ftc/RobotCore/8.1.1/index.html?overview-summary.html) does **not** provide the current draw of a servo, but see "Disabling Servos" below.  Instead you could estimate its maximum draw, from the manufacturer's specifications.
 
-image 150
+<p align="center">[[https://github.com/WestsideRobotics/FTC-Power-Monitoring/wiki/images/150-servo-specs.png]]</p>
 
 The [goBILDA servo](https://www.gobilda.com/2000-series-dual-mode-servo-25-3-speed/) shown at left, draws 2000 mA (2.0 Amps) **at stall**, when powered by 4.8V.  Stall, or peak current, happens when the servo tries but cannot physically reach a commanded position.
 
@@ -143,17 +157,32 @@ That servo draws 2500 mA at 6.0V.  The REV Control and Expansion Hubs provide 5.
 
 Note that **each pair** of REV Hub servo ports provides 2.0 Amps.  So, even one goBILDA servo can overload a port pair (i.e. ports 0-1, 2-3 and 4-5).  Two such servos at stall, on the same port pair, is a danger to be avoided.
 
+<i>The 5V supply for servos on the REV Control Hub and Expansion Hub is thought to be relatively constant under load.  5V is far below the source voltage provided by the 12V (nominal) robot battery.  For this reason, attention focuses on the **current draw** of servos.</i>
+
+<p align="right"><i>[[Return to Top|https://github.com/WestsideRobotics/FTC-Power-Monitoring/wiki#FTC-Power-Monitoring]]</i><p>
+
 ## Servo Stall Discussion
 
-As shown in the marketing images above, some servos can draw even higher current.  The REV [Servo Power Module](https://www.revrobotics.com/rev-11-1144/) can provide port-limit relief, but does not address total robot power consumption.
+As shown in the marketing images above, some servos can draw even higher than 2.2 Amps.  The higher-capacity REV [Servo Power Module](https://www.revrobotics.com/rev-11-1144/) can provide port-limit relief, but does not address total robot power consumption.
 
-It's possible to set up a [testbed](https://www.adafruit.com/product/574) in your robotics workshop, to directly measure the stall current of your servos at 5.0V.  The actual performance of each servo may vary from the manufacturer's generic specifications.
+It's possible to set up a [testbed](https://www.adafruit.com/product/574) in your robotics workshop, to directly measure the stall current of your servos at 5.0V or 6.0V.  The actual performance of each servo may vary from the manufacturer's generic specifications.
 
 Have you been operating at stall?  The short answer is: probably YES.  If the servo gets too hot to touch, that's a clue!
 
-Do you **need** to operate at stall?  You may think so, for example, when grabbing a hard object with a hard grabber.  Try instead to use grippy, cushioning material such that the servo is compressing only the cushion, just enough for a secure grip.  Avoid commanding the servo to a physically impossible position, i.e. beyond the hard limits of object and grabber.
+<i>Many teams find out too late -- with the "magic smoke" or "that funny smell".</i>
+
+Do you **need** to operate at stall?  You may think so, for example, when grabbing a hard object with a hard grabber.  Try instead to use grippy, cushioning material such that the servo is **compressing only the cushion**, just enough for a secure grip.  Avoid commanding the servo to a **physically impossible position**, i.e. beyond the hard limits of object and grabber.
 
 <i>Tip: consider a thick under-layer of cushion, and a top layer with excellent grip.</i>
+
+<!-- 
+This text does not appear at the published wiki.
+
+<p align="center">[[https://github.com/WestsideRobotics/FTC-Power-Monitoring/wiki/images/160-gripper.png]]</p>
+
+-->
+
+<p align="right"><i>[[Return to Top|https://github.com/WestsideRobotics/FTC-Power-Monitoring/wiki#FTC-Power-Monitoring]]</i><p>
 
 ## Disabling Servos
 
@@ -163,7 +192,7 @@ This eliminates residual, unnecessary or rogue servo draw, providing all availab
 
 In FTC Blocks, look under Actuators, ServoController.
 
-image 200
+<p align="center">[[https://github.com/WestsideRobotics/FTC-Power-Monitoring/wiki/images/200-Blocks-servo-disable.png]]</p>
 
 The `pwmDisable()` Block removes the electrical power from all servos on the servo controller (Control Hub in this example).  Any configured Expansion Hub would appear in the drop-down menu, to disable the servos on that Hub.
 
@@ -193,6 +222,8 @@ or, for example,
 
 - `myExpansionHub2ServoController = hardwareMap.get(ServoController.class, "Expansion Hub 2");`
 
+<p align="right"><i>[[Return to Top|https://github.com/WestsideRobotics/FTC-Power-Monitoring/wiki#FTC-Power-Monitoring]]</i><p>
+
 Now you can call the methods to disable or enable its servos:
 
 - `myControlHubServoController.pwmDisable();`
@@ -216,6 +247,8 @@ or, for example:
 - `myServoStatus = myExpansionHub2ServoController.getPwmStatus();`
 
 This status can also be displayed as Telemetry text.
+
+<p align="right"><i>[[Return to Top|https://github.com/WestsideRobotics/FTC-Power-Monitoring/wiki#FTC-Power-Monitoring]]</i><p>
 
 ## Disable One Servo
 
@@ -249,6 +282,8 @@ Then store (or just read) the status value:
 
 This status (True or False) can also be displayed as Telemetry text.
 
+<p align="right"><i>[[Return to Top|https://github.com/WestsideRobotics/FTC-Power-Monitoring/wiki#FTC-Power-Monitoring]]</i><p>
+
 ## Summary
 
 This article described FTC programming features to monitor the robot's electrical load.
@@ -259,17 +294,29 @@ This article barely touches the larger topic of FTC power management.  But now y
 
 Beyond avoiding overload and fruitless troubleshooting, you can manage and **optimize robot performance**, by demanding all the output your devices can safely provide, when needed.
 
+<p align="right"><i>[[Return to Top|https://github.com/WestsideRobotics/FTC-Power-Monitoring/wiki#FTC-Power-Monitoring]]</i><p>
+
 =================
 
 <i>Questions, comments and corrections to westsiderobotics@verizon.net</i>
 
+.
+
+.
+
+.
+
+.
+
 =================
 
-## Alternate Interfaces
+## <i>Alternate Interfaces</i>
 
 The following three sections are (very) optional. They are added here only for completeness, for those who may notice the FTC [**Javadocs**](https://javadoc.io/static/org.firstinspires.ftc/RobotCore/8.1.1/index.html?overview-summary.html)  mention other SDK features relating to motor and servo power.
 
-## Motor Current (alternate)
+<p align="right"><i>[[Return to Top|https://github.com/WestsideRobotics/FTC-Power-Monitoring/wiki#FTC-Power-Monitoring]]</i><p>
+
+## <i>Motor Current (alternate)</i>
 
 This section is optional, since you typically know the **configured name** of each motor, and prefer to address each motor by that name.
 
@@ -299,11 +346,13 @@ Under this interface, you **don't use specific motor object names** when calling
 
 Here the **motor port 0** was specified, as the first parameter.
 
-## Disable One Servo (alternate)
+<p align="right"><i>[[Return to Top|https://github.com/WestsideRobotics/FTC-Power-Monitoring/wiki#FTC-Power-Monitoring]]</i><p>
+
+## <i>Disable One Servo (alternate)</i>
 
 This section is optional, since you typically know the **configured name** of each servo, and prefer to address each servo by that name.
 
-But suppose you didn't.  The FTC SDK allows programming at the level of the **servo controller**, rather than a single servo.
+But suppose you didn't.  The FTC SDK allows single-servo control at the level of the **servo controller**, using the servo's port number instead of its name.
 
 In Java, add this interface:
 
@@ -336,8 +385,11 @@ Then store (or just read) the status value:
 
 This status (True or False) can also be displayed as Telemetry text.
 
-## Type Casting
-This section is only for Java nerds.  You've been warned.
+<p align="right"><i>[[Return to Top|https://github.com/WestsideRobotics/FTC-Power-Monitoring/wiki#FTC-Power-Monitoring]]</i><p>
+
+## <i>Type Casting</i>
+
+This section is for Java nerds only.  You've been warned.
 
 If you were unable or unwilling to change your original motor declaration from its baseline interface `DcMotor`, you could have done this:
 
@@ -358,11 +410,14 @@ The same type cast option exists for the alternate interfaces discussed in the t
 
 **Summary:** if you plan to use a method from an extended FTC interface or class, go ahead and declare the object as extended.  There's no need or preference to type cast, and your code will be simpler.
 
+<p align="right"><i>[[Return to Top|https://github.com/WestsideRobotics/FTC-Power-Monitoring/wiki#FTC-Power-Monitoring]]</i><p>
+
 ================
 
 <i>Questions, comments and corrections to westsiderobotics@verizon.net</i>
 
 .
+
 <!-- 
 This text does not appear at the published wiki.
 
