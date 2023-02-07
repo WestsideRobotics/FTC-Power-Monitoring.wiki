@@ -1,0 +1,369 @@
+
+
+# FTC Power Monitoring
+
+## Introduction
+This article describes FTC programming features to monitor the robot's electrical load.
+
+**Robot power consumption** deserves more attention, with the growing popularity of high-torque servos, low-geared drive motors, holonomic wheels, and generally reaching for peak hardware performance.
+
+Drawing high power can cause temporary circuit overload, with symptoms that **may appear** as code interruption, loss of Wi-Fi communication, electrostatic discharge (ESD), device malfunction, etc.
+
+These symptoms can lead to fruitless troubleshooting, when the **root problem** may be electrical load (power consumption).
+
+Electrical Power is the product of Voltage and Current:
+
+<p align="center"><i><b>P (Watts) = Voltage (Volts) x Current (Amps)</b></i></p>
+
+To monitor power, you can separately monitor or estimate the **voltage** and **current** levels.
+
+## Monitoring Voltage 
+
+Voltage is provided by the robot's 12V battery and is generally uniform throughout the DC motor controllers.  Voltage tends to decrease with higher or longer load on the battery.
+
+The FTC [**SDK**](https://javadoc.io/static/org.firstinspires.ftc/RobotCore/8.1.1/index.html?overview-summary.html) provides an interface (like a class) and method for reading the robot voltage level.  
+
+In FTC Blocks, open the menu for Sensors, then VoltageSensor.  You will see only the following Block:
+
+image 030
+
+If your robot has a configured REV Expansion Hub, this option will appear:
+
+image 035
+
+<i>"Expansion Hub 2" indicates this Hub's **address** is 2.  The address can be changed in the FTC apps.</i>
+
+There are no device-specific voltage Blocks, since the DC motor controllers' voltage level is generally uniform.
+
+In Java, add this line to your class/interface import statements:
+
+- `import com.qualcomm.robotcore.hardware.VoltageSensor;`
+
+Then declare a sensor object, inside the OpMode class, with any name you prefer:
+
+-`private VoltageSensor myControlHubVoltageSensor;`
+
+or, for example,
+
+- -`private VoltageSensor myExpansionHub2VoltageSensor;`
+
+With your other hardware assignments, assign the voltage sensor to your object name:
+
+- `myControlHubVoltageSensor = hardwareMap.get(VoltageSensor.class, "Control Hub");`
+
+or, for example, 
+
+- `myExpansionHub2VoltageSensor = hardwareMap.get(VoltageSensor.class, "Expansion Hub 2");`
+
+Now you can create a variable to store the voltage level:
+
+- `double robotVoltage;`
+
+Store (or just read) the voltage as follows:
+
+- `robotVoltage = myControlHubVoltageSensor.getVoltage();`
+
+or, for example,
+
+- `robotVoltage = myExpansionHub2VoltageSensor.getVoltage();`
+
+If you display this value as Telemetry, it should stay close to the reported battery level in the large green rectangle.  Slight variations may be due to rounding or timing differences.
+
+image 040
+
+Some FTC teams want only the robot's voltage level, to adjust other parameters for driving or mechanisms.  They hope to achieve more predictable performance, as the robot battery charge decreases during a match or changes from match to match.
+
+Other teams may be interested in the **power consumption** of one or more devices, thus monitoring or estimating both voltage and current values.
+
+## Motor Current (FTC Blocks)
+
+With a relatively constant voltage applied, a motor or servo that works harder will consume more electrical current.  This consumption, or **draw**, can change quickly as the device load changes.  Common examples are a drive wheel hitting an obstacle, or a servo reaching a hard limit.
+
+Current draw can vary within the overall control system, down to a single device.  The FTC SDK provides classes and methods for reading the current draw of an **individual DC motor**.
+
+In FTC Blocks, look under Actuators, DcMotor, Extended.
+
+image 100
+
+The getCurrent() Block reads the current draw of the specified DC motor.
+
+The three other related Blocks allow you to set (and read) a **current limit**, above which the Boolean `isOverCurrent` changes from False to True.  This is a convenient way to identify when a motor is working "too hard".
+
+You are welcome to create your own custom thresholds using Variables.
+
+## Motor Current (Java)
+
+In Java, add this interface (like a class):
+
+- `import com.qualcomm.robotcore.hardware.DcMotorEx;`
+
+"Ex" means **extended**; this interface adds almost 20 methods not included in the basic interface `DcMotor`.  These include the 4 motor-current methods shown in Blocks above.
+
+Your old/existing code probably had standard assignments like this:
+
+- `myTestMotor = hardwareMap.get(DcMotor.class, "test_motor");`
+
+Change this to use the **extended** interface:
+
+- `myTestMotor = hardwareMap.get(**DcMotorEx**.class, "test_motor");`
+
+Now you can create a variable to store that motor's current draw:
+
+- `double testMotorCurrent;`
+
+Read the voltage as follows:
+
+- `testMotorCurrent = myTestMotor.getCurrent(CurrentUnit.AMPS);`
+
+The other 3 related methods are:
+
+- `setCurrentAlert​(double current, CurrentUnit unit)`
+- `getCurrentAlert​(CurrentUnit unit)` which returns type `double`
+- `isOverCurrent()` which returns type `boolean`
+
+Besides robot protection, this feature could also be **used as a sensor** to detect resistance against a motor.  For example, the robot might purposely "square up" against a perimeter wall or game fixture.  Or a mechanism might reach a hard stop, indicated by a sharp increase in motor current.
+
+## Datalogging Motor Power
+
+Motor loads change quickly, often faster than the human eye can observe its causes and electrical effects.  Datalogging is a powerful tool for evaluation, and easy to implement in FTC.  More information is available at [**this tutorial**](https://github.com/FIRST-Tech-Challenge/FtcRobotController/wiki/Datalogging).
+
+image 120
+
+Imagine a chart of motor power consumption, with **time-stamps**, compared to a video of a robot testbed action or sequence (or a  test match).  You can follow along with the action, observing the charted **actual** voltage and motor current, as it happens.  No more guesswork.  **Now that's power!**
+
+## Servo Stall Current
+
+The FTC [**SDK**](https://javadoc.io/static/org.firstinspires.ftc/RobotCore/8.1.1/index.html?overview-summary.html) does **not** provide the current draw of a servo, but see "Disabling Servos" below.  Instead you could estimate its maximum draw, from the manufacturer's specifications.
+
+image 150
+
+The [goBILDA servo](https://www.gobilda.com/2000-series-dual-mode-servo-25-3-speed/) shown at left, draws 2000 mA (2.0 Amps) **at stall**, when powered by 4.8V.  Stall, or peak current, happens when the servo tries but cannot physically reach a commanded position.
+
+That servo draws 2500 mA at 6.0V.  The REV Control and Expansion Hubs provide 5.0V at the [**servo ports**](https://docs.revrobotics.com/duo-control/control-system-overview/control-hub-basics#servo-port-specifications).  So you can estimate this servo's **peak current draw as 2100-2200 mA**.
+
+Note that **each pair** of REV Hub servo ports provides 2.0 Amps.  So, even one goBILDA servo can overload a port pair (i.e. ports 0-1, 2-3 and 4-5).  Two such servos at stall, on the same port pair, is a danger to be avoided.
+
+## Servo Stall Discussion
+
+As shown in the marketing images above, some servos can draw even higher current.  The REV [Servo Power Module](https://www.revrobotics.com/rev-11-1144/) can provide port-limit relief, but does not address total robot power consumption.
+
+It's possible to set up a [testbed](https://www.adafruit.com/product/574) in your robotics workshop, to directly measure the stall current of your servos at 5.0V.  The actual performance of each servo may vary from the manufacturer's generic specifications.
+
+Have you been operating at stall?  The short answer is: probably YES.  If the servo gets too hot to touch, that's a clue!
+
+Do you **need** to operate at stall?  You may think so, for example, when grabbing a hard object with a hard grabber.  Try instead to use grippy, cushioning material such that the servo is compressing only the cushion, just enough for a secure grip.  Avoid commanding the servo to a physically impossible position, i.e. beyond the hard limits of object and grabber.
+
+<i>Tip: consider a thick under-layer of cushion, and a top layer with excellent grip.</i>
+
+## Disabling Servos
+
+The FTC [**SDK**](https://javadoc.io/static/org.firstinspires.ftc/RobotCore/8.1.1/index.html?overview-summary.html) does provide **some power management** relating to servos.  Namely, you can disconnect and reconnect all electrical power from a **servo controller**, or from an **individual servo**.
+
+This eliminates residual, unnecessary or rogue servo draw, providing all available battery power only to devices needing it.
+
+In FTC Blocks, look under Actuators, ServoController.
+
+image 200
+
+The `pwmDisable()` Block removes the electrical power from all servos on the servo controller (Control Hub in this example).  Any configured Expansion Hub would appear in the drop-down menu, to disable the servos on that Hub.
+
+The other related Blocks work as follows:
+
+- `pwmEnable()` allows those servos to be commanded again
+
+- `PwmStatus` returns one of these values: DISABLED, ENABLED, or MIXED
+
+In Java, add this interface (like a class) to your import statements:
+
+- `import com.qualcomm.robotcore.hardware.ServoController;`
+
+Then declare a controller object, inside the OpMode class, with any name you prefer:
+
+-  `private ServoController myControlHubServoController;`
+
+or, for example,
+
+-  `private ServoController myExpansionHub2ServoController;`
+
+With your other hardware assignments, assign the servo controller to your object name:
+
+- `myControlHubServoController = hardwareMap.get(ServoController.class, "Control Hub");`
+
+or, for example, 
+
+- `myExpansionHub2ServoController = hardwareMap.get(ServoController.class, "Expansion Hub 2");`
+
+Now you can call the methods to disable or enable its servos:
+
+- `myControlHubServoController.pwmDisable();`
+- `myControlHubServoController.pwmEnable();`
+
+or, for example:
+
+- `myExpansionHub2ServoController.pwmDisable();`
+- `myExpansionHub2ServoController.pwmEnable();`
+
+To store or read the servos' enabled status, declare a variable of this type:
+
+- `ServoController.PwmStatus myServoStatus;`
+
+Then store the status value of DISABLED, ENABLED or MIXED:
+
+- `myServoStatus = myControlHubServoController.getPwmStatus();`
+
+or, for example:
+
+- `myServoStatus = myExpansionHub2ServoController.getPwmStatus();`
+
+This status can also be displayed as Telemetry text.
+
+## Disable One Servo
+
+The FTC [**SDK**](https://javadoc.io/static/org.firstinspires.ftc/RobotCore/8.1.1/index.html?overview-summary.html) provides the ability (in Java) to **de-energize** or **energize** a single servo.  Here we use the terms disable and enable.
+
+<i>To make this available in FTC Blocks, you can easily make **custom myBlocks** using OnBot Java.  Learn more at [**this tutorial**](http://ftc-docs.firstinspires.org/programming_resources/shared/myblocks/index.html).</i>
+
+In Java, add this class to your import statements:
+
+- `import com.qualcomm.robotcore.hardware.ServoImplEx;`
+
+Then declare a servo object, inside the OpMode class, with any name you prefer:
+
+-  `private ServoImplEx myTestServo;`
+
+With your other hardware assignments, assign the servo controller to your object name:
+
+- `myTestServo = hardwareMap.get(Servo.class, "claw");`
+
+Now you can call the methods to disable or enable that particular servo:
+
+- `myTestServo.setPwmDisable();`
+- `myTestServo.setPwmEnable();`
+
+To store that servo's enabled status, declare a variable of this type:
+
+- `boolean isMyTestServoEnabled;`
+
+Then store (or just read) the status value:
+- `isMyTestServoEnabled = myTestServo.isPwmEnabled();`
+
+This status (True or False) can also be displayed as Telemetry text.
+
+## Summary
+
+This article described FTC programming features to monitor the robot's electrical load.
+
+**Robot power consumption** deserves more attention, with the growing popularity of high-torque servos, low-geared drive motors, holonomic wheels, and generally reaching for peak hardware performance.
+
+This article barely touches the larger topic of FTC power management.  But now you have some tools to begin learning more about your robot and avoiding electrical overload, disconnects, slow response, robot damage, and general loss of control.
+
+Beyond avoiding overload and fruitless troubleshooting, you can manage and **optimize robot performance**, by demanding all the output your devices can safely provide, when needed.
+
+=================
+
+<i>Questions, comments and corrections to westsiderobotics@verizon.net</i>
+
+=================
+
+## Alternate Interfaces
+
+The following three sections are (very) optional. They are added here only for completeness, for those who may notice the FTC [**Javadocs**](https://javadoc.io/static/org.firstinspires.ftc/RobotCore/8.1.1/index.html?overview-summary.html)  mention other SDK features relating to motor and servo power.
+
+## Motor Current (alternate interface)
+
+This section is optional, since you typically know the **configured name** of each motor, and prefer to address each motor by that name.
+
+But suppose you didn't.  The FTC SDK allows programming at the level of the **motor controller**, rather than a single motor.
+
+In Java, add this interface:
+
+- `import com.qualcomm.robotcore.hardware.DcMotorControllerEx;`
+
+Again, "Ex" means **extended**; this interface adds many methods not included in the basic interface `DcMotorController`.  These include the 4 motor-current methods described in the main article.
+
+With your other hardware assignments, assign the motor controller to your object name:
+
+- `myMotorController = hardwareMap.get(DcMotorControllerEx.class, "Control Hub");`
+
+or, for example, 
+
+- `myMotorController = hardwareMap.get(DcMotorControllerEx.class, "Expansion Hub 2");`
+
+Now you can create a variable to store a motor's current draw:
+
+- `double testMotorCurrent;`
+
+Under this interface, you **don't use specific motor object names** when calling the current methods.  Instead you specify the **motor port number** on the REV Control Hub or Expansion Hub.
+
+- `testMotorCurrent = myMotorController.getMotorCurrent(0, CurrentUnit.AMPS);`
+
+Here the **motor port 0** was specified, as the first parameter.
+
+## Disable One Servo (alternate interface)
+
+This section is optional, since you typically know the **configured name** of each servo, and prefer to address each servo by that name.
+
+But suppose you didn't.  The FTC SDK allows programming at the level of the **servo controller**, rather than a single servo.
+
+In Java, add this interface:
+
+- `import com.qualcomm.robotcore.hardware.ServoControllerEx;`
+
+Again, "Ex" means **extended**; this interface adds methods not included in the basic interface `ServoController`.  These include the 3 servo-disabling methods described in the main article.
+
+With your other hardware assignments, assign the servo controller to your object name:
+
+- `myServoController = hardwareMap.get(ServoControllerEx.class, "Control Hub");`
+
+or, for example, 
+
+- `myServoController = hardwareMap.get(ServoControllerEx.class, "Expansion Hub 2");`
+
+Under this interface, you **don't use specific servo object names** when calling the  disabling methods.  Instead you specify the **servo port number** on the REV Control Hub or Expansion Hub.
+
+- `myServoController.setServoPwmDisable​(0);`
+- `myServoController.setServoPwmEnable​(0);`
+
+Here the **servo port 0** was specified, as the only parameter.  The parameter type is `int` (integer).
+
+To store that servo's enabled status, declare a variable of this type:
+
+- `boolean isMyTestServoEnabled;`
+
+Then store (or just read) the status value:
+
+- `isMyTestServoEnabled = myServoController.isServoPwmEnabled(0);`
+
+This status (True or False) can also be displayed as Telemetry text.
+
+## Type Casting
+This section is only for Java nerds.  You've been warned.
+
+If you were unable or unwilling to change your original motor declaration from its baseline interface `DcMotor`, you could have done this:
+
+- `testMotorCurrent = ((DcMotorEx) myTestMotor).getCurrent(CurrentUnit.AMPS);`
+
+The `(DcMotorEx)` expression temporarily redefines, or "casts", myTestMotor as type `DcMotorEx`.  The motor was previously declared as type `DcMotor`. 
+ This **type cast** allows one-time access to the extended method `getCurrent()`.
+
+<i>For historical FTC reasons, type casting was once recommended, as noted in the relevant [Javadoc](https://javadoc.io/static/org.firstinspires.ftc/RobotCore/8.1.1/index.html?overview-summary.html) comment, now outdated:</i>
+
+> <i>"The **DcMotorEx interface** is typically used as a second interface on an object whose primary interface is DcMotor. To access it, cast your DcMotor object to DcMotorEx."</i>
+
+The same type cast option exists for the alternate interfaces discussed in the two previous sections:
+
+- `DcMotorController` and `DcMotorControllerEx`
+
+- `ServoController` and `ServoControllerEx`
+
+**Summary:** if you plan to use a method from an extended FTC interface or class, go ahead and declare the object as extended.  There's no need or preference to type cast, and your code will be simpler.
+
+================
+
+<i>Questions, comments and corrections to westsiderobotics@verizon.net</i>
+
+.
+<!-- 
+This text does not appear at the published wiki.
+
+-->
