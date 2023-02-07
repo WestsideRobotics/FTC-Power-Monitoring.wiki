@@ -141,7 +141,11 @@ Motor loads change quickly, often faster than the human eye can observe its caus
 
 <p align="center">[[https://github.com/WestsideRobotics/FTC-Power-Monitoring/wiki/images/120-datalogging.png]]</p>
 
-Imagine a chart of motor power consumption, with **time-stamps**, compared to a video of a robot testbed action or sequence (or a  test match).  You can follow along with the action, observing the charted **actual** voltage and motor current, as it happens.  No more guesswork.  **Now that's power!**
+Imagine a chart of motor power consumption, with **time-stamps**, compared to a video of a robot testbed action or sequence (or a  test match).  You can follow along with the action, observing the charted **actual** voltage and motor current, as it happens.
+
+Or, the datalog chart can include time-stamped events or **milestones** posted by your own code (e.g. activating a mechanism).
+
+With datalogging, there's much less guesswork.  **Now that's power!**
 
 <p align="right"><i>[[Return to Top|https://github.com/WestsideRobotics/FTC-Power-Monitoring/wiki#FTC-Power-Monitoring]]</i><p>
 
