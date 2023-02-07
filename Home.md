@@ -423,6 +423,8 @@ The `(DcMotorEx)` expression temporarily redefines, or "casts", myTestMotor as t
 
 > <i>"The **DcMotorEx interface** is typically used as a second interface on an object whose primary interface is DcMotor. To access it, cast your DcMotor object to DcMotorEx."</i>
 
+In FTC Blocks, the `Export to Java` option still follows this type cast approach.
+
 The same type cast option exists for the alternate interfaces discussed in the two previous sections:
 
 - `DcMotorController` and `DcMotorControllerEx`
