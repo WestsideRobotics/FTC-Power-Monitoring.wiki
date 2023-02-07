@@ -45,7 +45,7 @@ Then declare a sensor object, inside the OpMode class, with any name you prefer:
 
 or, for example,
 
-- -`private VoltageSensor myExpansionHub2VoltageSensor;`
+- `private VoltageSensor myExpansionHub2VoltageSensor;`
 
 With your other hardware assignments, assign the voltage sensor to your object name:
 
@@ -269,7 +269,7 @@ Beyond avoiding overload and fruitless troubleshooting, you can manage and **opt
 
 The following three sections are (very) optional. They are added here only for completeness, for those who may notice the FTC [**Javadocs**](https://javadoc.io/static/org.firstinspires.ftc/RobotCore/8.1.1/index.html?overview-summary.html)  mention other SDK features relating to motor and servo power.
 
-## Motor Current (alternate interface)
+## Motor Current (alternate)
 
 This section is optional, since you typically know the **configured name** of each motor, and prefer to address each motor by that name.
 
@@ -299,7 +299,7 @@ Under this interface, you **don't use specific motor object names** when calling
 
 Here the **motor port 0** was specified, as the first parameter.
 
-## Disable One Servo (alternate interface)
+## Disable One Servo (alternate)
 
 This section is optional, since you typically know the **configured name** of each servo, and prefer to address each servo by that name.
 
