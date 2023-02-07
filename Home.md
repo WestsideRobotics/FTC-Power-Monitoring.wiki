@@ -175,18 +175,16 @@ It's possible to set up a [testbed](https://www.adafruit.com/product/574) in you
 
 Have you been operating at stall?  The short answer is: probably YES.  If the servo gets too hot to touch, that's a clue!
 
-<i>Many teams find out too late -- with the "magic smoke" or "that funny smell".</i>
+<p align="center">[[https://github.com/WestsideRobotics/FTC-Power-Monitoring/wiki/images/155-burned-servos.png]]</p>
+
+<i>Many teams find out too late -- from "the magic smoke" or "that funny smell".</i>
 
 Do you **need** to operate at stall?  You may think so, for example, when grabbing a hard object with a hard grabber.  Try instead to use grippy, cushioning material such that the servo is **compressing only the cushion**, just enough for a secure grip.  Avoid commanding the servo to a **physically impossible position**, i.e. beyond the hard limits of object and grabber.
 
 <i>Tip: consider a thick under-layer of cushion, and a top layer with excellent grip.</i>
 
-<!-- 
-This text does not appear at the published wiki.
-
 <p align="center">[[https://github.com/WestsideRobotics/FTC-Power-Monitoring/wiki/images/160-gripper.png]]</p>
-
--->
+<p align="center"><i>image credit: [[FTC team 14295|https://ftcscout.org/teams/14295]] <b>Operation T.A.C.</b></i></p>
 
 <p align="right"><i>[[Return to Top|https://github.com/WestsideRobotics/FTC-Power-Monitoring/wiki#FTC-Power-Monitoring]]</i><p>
 
@@ -295,6 +293,8 @@ This status (True or False) can also be displayed as Telemetry text.
 Teams may believe an FTC robot can routinely handle up to 20 Amps overall, since the **battery's fuse** is rated at 20 Amps.
 
 Certainly not!  The fuse offers human safety, in case of a **short circuit**.  For example, if the red and black wires are allowed to touch, or a stripped power wire is shorted to ground.   With near-zero Resistance, the Current (I = V / R) spikes dangerously (towards "infinity").
+
+<p align="center">[[https://github.com/WestsideRobotics/FTC-Power-Monitoring/wiki/images/300-battery-fuse.png]]</p>
 
 Serious issues can arise at far below 20 Amps of robot current draw -- that's 240 Watts (nominal) of power consumption.  Limits exist at the component level, throughout the FTC control system, varying with:
 - **peak** power draw
