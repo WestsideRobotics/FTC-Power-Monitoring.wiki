@@ -157,6 +157,8 @@ That servo draws 2500 mA at 6.0V.  The REV Control and Expansion Hubs provide 5.
 
 Note that **each pair** of REV Hub servo ports provides 2.0 Amps.  So, even one goBILDA servo can overload a port pair (i.e. ports 0-1, 2-3 and 4-5).  Two such servos at stall, on the same port pair, is a danger to be avoided.
 
+Again: place each heavily loaded servo on its own REV Hub port pair, when possible.
+
 <i>The 5V supply for servos on the REV Control Hub and Expansion Hub is thought to be relatively constant under load.  5V is far below the source voltage provided by the 12V (nominal) robot battery.  For this reason, attention focuses on the **current draw** of servos.</i>
 
 <p align="right"><i>[[Return to Top|https://github.com/WestsideRobotics/FTC-Power-Monitoring/wiki#FTC-Power-Monitoring]]</i><p>
