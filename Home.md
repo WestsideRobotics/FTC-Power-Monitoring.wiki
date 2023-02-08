@@ -43,35 +43,51 @@ There are no device-specific voltage Blocks, since the DC motor controllers' vol
 
 In Java, add this line to your class/interface import statements:
 
-- `import com.qualcomm.robotcore.hardware.VoltageSensor;`
+```java
+import com.qualcomm.robotcore.hardware.VoltageSensor;
+```
 
 Then declare a sensor object, inside the OpMode class, with any name you prefer:
 
-- `private VoltageSensor myControlHubVoltageSensor;`
+```java
+private VoltageSensor myControlHubVoltageSensor;
+```
 
 or, for example,
 
-- `private VoltageSensor myExpansionHub2VoltageSensor;`
+```java
+private VoltageSensor myExpansionHub2VoltageSensor;
+```
 
 With your other hardware assignments, assign the voltage sensor to your object name:
 
-- `myControlHubVoltageSensor = hardwareMap.get(VoltageSensor.class, "Control Hub");`
+```java
+myControlHubVoltageSensor = hardwareMap.get(VoltageSensor.class, "Control Hub");
+```
 
 or, for example, 
 
-- `myExpansionHub2VoltageSensor = hardwareMap.get(VoltageSensor.class, "Expansion Hub 2");`
+```java
+myExpansionHub2VoltageSensor = hardwareMap.get(VoltageSensor.class, "Expansion Hub 2");
+```
 
 Now you can create a variable to store the voltage level:
 
-- `double robotVoltage;`
+```java
+double robotVoltage;
+```
 
 Store (or just read) the voltage as follows:
 
-- `robotVoltage = myControlHubVoltageSensor.getVoltage();`
+```java
+robotVoltage = myControlHubVoltageSensor.getVoltage();
+```
 
 or, for example,
 
-- `robotVoltage = myExpansionHub2VoltageSensor.getVoltage();`
+```java
+robotVoltage = myExpansionHub2VoltageSensor.getVoltage();
+```
 
 If you display this value as Telemetry, it should stay close to the reported battery level in the large green rectangle.  Slight variations may be due to rounding or timing differences.
 
@@ -105,25 +121,32 @@ You are welcome to create your own custom thresholds using Variables.
 
 In Java, add this interface (like a class):
 
-- `import com.qualcomm.robotcore.hardware.DcMotorEx;`
+```java
+import com.qualcomm.robotcore.hardware.DcMotorEx;
+```
 
 "Ex" means **extended**; this interface adds almost 20 methods not included in the basic interface `DcMotor`.  These include the 4 motor-current methods shown in Blocks above.
 
 Your old/existing code probably had standard assignments like this:
 
-- `myTestMotor = hardwareMap.get(DcMotor.class, "test_motor");`
+```java
+private DcMotor myTestMotor;
+myTestMotor = hardwareMap.get(DcMotor.class, "test_motor");
+```
 
 Change this to use the **extended** interface:
 
-- `myTestMotor = hardwareMap.get(**DcMotorEx**.class, "test_motor");`
+```java
+private DcMotorEx myTestMotor;
+myTestMotor = hardwareMap.get(DcMotorEx.class, "test_motor");
+```
 
-Now you can create a variable to store that motor's current draw:
+Now you can create and use a variable to store that motor's current draw:
 
-- `double testMotorCurrent;`
-
-Read the voltage as follows:
-
-- `testMotorCurrent = myTestMotor.getCurrent(CurrentUnit.AMPS);`
+```java
+double testMotorCurrent;
+testMotorCurrent = myTestMotor.getCurrent(CurrentUnit.AMPS);
+```
 
 The other 3 related methods are:
 
@@ -131,7 +154,20 @@ The other 3 related methods are:
 - `getCurrentAlert​(CurrentUnit unit)` which returns type `double`
 - `isOverCurrent()` which returns type `boolean`
 
+
+Actual usage in an OpMode might look like this:
+
+```java
+myTestMotor.setCurrentAlert​(0.200, CurrentUnit.AMPS);
+
+telemetry.addData("Test motor current alert (Amps)", myTestMotor.getCurrentAlert(CurrentUnit.AMPS));
+telemetry.addData("Is test motor current over the alert limit?", myTestMotor.isOverCurrent());
+telemetry.update();
+```
+
 Besides robot protection, this feature could also be **used as a sensor** to detect resistance against a motor.  For example, the robot might purposely "square up" against a perimeter wall or game fixture.  Or a mechanism might reach a hard stop, indicated by a sharp increase in motor current.
+
+If you need more than one alert level for a particular motor, use your own variables and Boolean tests.
 
 <p align="right"><i>[[Return to Top|https://github.com/WestsideRobotics/FTC-Power-Monitoring/wiki#FTC-Power-Monitoring]]</i><p>
 
@@ -208,47 +244,67 @@ The other related Blocks work as follows:
 
 In Java, add this interface (like a class) to your import statements:
 
-- `import com.qualcomm.robotcore.hardware.ServoController;`
+```java
+import com.qualcomm.robotcore.hardware.ServoController;
+```
 
 Then declare a controller object, inside the OpMode class, with any name you prefer:
 
--  `private ServoController myControlHubServoController;`
+```java
+private ServoController myControlHubServoController;
+```
 
 or, for example,
 
--  `private ServoController myExpansionHub2ServoController;`
+```java
+private ServoController myExpansionHub2ServoController;
+```
 
 With your other hardware assignments, assign the servo controller to your object name:
 
-- `myControlHubServoController = hardwareMap.get(ServoController.class, "Control Hub");`
+```java
+myControlHubServoController = hardwareMap.get(ServoController.class, "Control Hub");
+```
 
 or, for example, 
 
-- `myExpansionHub2ServoController = hardwareMap.get(ServoController.class, "Expansion Hub 2");`
+```java
+myExpansionHub2ServoController = hardwareMap.get(ServoController.class, "Expansion Hub 2");
+```
 
 <p align="right"><i>[[Return to Top|https://github.com/WestsideRobotics/FTC-Power-Monitoring/wiki#FTC-Power-Monitoring]]</i><p>
 
 Now you can call the methods to disable or enable its servos:
 
-- `myControlHubServoController.pwmDisable();`
-- `myControlHubServoController.pwmEnable();`
+```java
+myControlHubServoController.pwmDisable();
+myControlHubServoController.pwmEnable();
+```
 
 or, for example:
 
-- `myExpansionHub2ServoController.pwmDisable();`
-- `myExpansionHub2ServoController.pwmEnable();`
+```java
+myExpansionHub2ServoController.pwmDisable();
+myExpansionHub2ServoController.pwmEnable();
+```
 
 To store or read the servos' enabled status, declare a variable of this type:
 
-- `ServoController.PwmStatus myServoStatus;`
+```java
+ServoController.PwmStatus myServoStatus;
+```
 
 Then store the status value of DISABLED, ENABLED or MIXED:
 
-- `myServoStatus = myControlHubServoController.getPwmStatus();`
+```java
+myServoStatus = myControlHubServoController.getPwmStatus();
+```
 
 or, for example:
 
-- `myServoStatus = myExpansionHub2ServoController.getPwmStatus();`
+```java
+myServoStatus = myExpansionHub2ServoController.getPwmStatus();
+```
 
 This status can also be displayed as Telemetry text.
 
@@ -262,27 +318,37 @@ The FTC [**SDK**](https://javadoc.io/static/org.firstinspires.ftc/RobotCore/8.1.
 
 In Java, add this class to your import statements:
 
-- `import com.qualcomm.robotcore.hardware.ServoImplEx;`
+```java
+import com.qualcomm.robotcore.hardware.ServoImplEx;
+```
 
 Then declare a servo object, inside the OpMode class, with any name you prefer:
 
--  `private ServoImplEx myTestServo;`
+```java
+private ServoImplEx myTestServo;
+```
 
 With your other hardware assignments, assign the servo controller to your object name:
 
-- `myTestServo = hardwareMap.get(Servo.class, "claw");`
+```java
+myTestServo = hardwareMap.get(Servo.class, "claw");
+```
+
+**CHECK THIS**
 
 Now you can call the methods to disable or enable that particular servo:
 
-- `myTestServo.setPwmDisable();`
-- `myTestServo.setPwmEnable();`
+```java
+myTestServo.setPwmDisable();
+myTestServo.setPwmEnable();
+```
 
-To store that servo's enabled status, declare a variable of this type:
+To store that servo's enabled status, declare and use a variable of this type:
 
-- `boolean isMyTestServoEnabled;`
-
-Then store (or just read) the status value:
-- `isMyTestServoEnabled = myTestServo.isPwmEnabled();`
+```java
+boolean isMyTestServoEnabled;
+isMyTestServoEnabled = myTestServo.isPwmEnabled();
+```
 
 This status (True or False) can also be displayed as Telemetry text.
 
@@ -345,25 +411,41 @@ But suppose you didn't.  The FTC SDK allows programming at the level of the **mo
 
 In Java, add this interface:
 
-- `import com.qualcomm.robotcore.hardware.DcMotorControllerEx;`
+```java
+import com.qualcomm.robotcore.hardware.DcMotorControllerEx;
+```
 
 Again, "Ex" means **extended**; this interface adds many methods not included in the basic interface `DcMotorController`.  These include the 4 motor-current methods described in the main article.
 
+Then declare a motor controller object  of this type, inside the OpMode class, with any name you prefer:
+
+```java
+private DcMotorControllerEx myMotorController;
+```
+
 With your other hardware assignments, assign the motor controller to your object name:
 
-- `myMotorController = hardwareMap.get(DcMotorControllerEx.class, "Control Hub");`
+```java
+myMotorController = hardwareMap.get(DcMotorControllerEx.class, "Control Hub");
+```
 
 or, for example, 
 
-- `myMotorController = hardwareMap.get(DcMotorControllerEx.class, "Expansion Hub 2");`
+```java
+myMotorController = hardwareMap.get(DcMotorControllerEx.class, "Expansion Hub 2");
+```
 
 Now you can create a variable to store a motor's current draw:
 
-- `double testMotorCurrent;`
+```java
+double testMotorCurrent;
+```
 
 Under this interface, you **don't use specific motor object names** when calling the current methods.  Instead you specify the **motor port number** on the REV Control Hub or Expansion Hub.
 
-- `testMotorCurrent = myMotorController.getMotorCurrent(0, CurrentUnit.AMPS);`
+```java
+testMotorCurrent = myMotorController.getMotorCurrent(0, CurrentUnit.AMPS);
+```
 
 Here the **motor port 0** was specified, as the first parameter.
 
@@ -377,32 +459,45 @@ But suppose you didn't.  The FTC SDK allows single-servo control at the level of
 
 In Java, add this interface:
 
-- `import com.qualcomm.robotcore.hardware.ServoControllerEx;`
+```java
+import com.qualcomm.robotcore.hardware.ServoControllerEx;
+```
 
 Again, "Ex" means **extended**; this interface adds methods not included in the basic interface `ServoController`.  These include the 3 servo-disabling methods described in the main article.
 
+Then declare a servo controller object  of this type, inside the OpMode class, with any name you prefer:
+
+```java
+private ServoControllerEx myServoController;
+```
+
 With your other hardware assignments, assign the servo controller to your object name:
 
-- `myServoController = hardwareMap.get(ServoControllerEx.class, "Control Hub");`
+```java
+myServoController = hardwareMap.get(ServoControllerEx.class, "Control Hub");
+```
 
 or, for example, 
 
-- `myServoController = hardwareMap.get(ServoControllerEx.class, "Expansion Hub 2");`
+```java
+myServoController = hardwareMap.get(ServoControllerEx.class, "Expansion Hub 2");
+```
 
 Under this interface, you **don't use specific servo object names** when calling the  disabling methods.  Instead you specify the **servo port number** on the REV Control Hub or Expansion Hub.
 
-- `myServoController.setServoPwmDisable​(0);`
-- `myServoController.setServoPwmEnable​(0);`
+```java
+myServoController.setServoPwmDisable​(0);
+myServoController.setServoPwmEnable​(0);
+```
 
 Here the **servo port 0** was specified, as the only parameter.  The parameter type is `int` (integer).
 
-To store that servo's enabled status, declare a variable of this type:
+To store that servo's enabled status, declare and use a variable of this type:
 
-- `boolean isMyTestServoEnabled;`
-
-Then store (or just read) the status value:
-
-- `isMyTestServoEnabled = myServoController.isServoPwmEnabled(0);`
+```java
+boolean isMyTestServoEnabled;
+isMyTestServoEnabled = myServoController.isServoPwmEnabled(0);
+```
 
 This status (True or False) can also be displayed as Telemetry text.
 
@@ -414,7 +509,9 @@ This section is for Java nerds only.  You've been warned.
 
 If you were unable or unwilling to change your original motor declaration from its baseline interface `DcMotor`, you could have done this:
 
-- `testMotorCurrent = ((DcMotorEx) myTestMotor).getCurrent(CurrentUnit.AMPS);`
+```java
+testMotorCurrent = ((DcMotorEx) myTestMotor).getCurrent(CurrentUnit.AMPS);
+```
 
 The `(DcMotorEx)` expression temporarily redefines, or "casts", myTestMotor as type `DcMotorEx`.  The motor was previously declared as type `DcMotor`. 
  This **type cast** allows one-time access to the extended method `getCurrent()`.
