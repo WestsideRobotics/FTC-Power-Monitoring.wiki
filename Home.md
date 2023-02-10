@@ -224,34 +224,43 @@ Do you **need** to operate at stall?  You may think so, for example, when grabbi
 
 <p align="right"><i>[[Return to Top|https://github.com/WestsideRobotics/FTC-Power-Monitoring/wiki#FTC-Power-Monitoring]]</i><p>
 
+## Disabling Servos - Introduction
+
+The FTC [**SDK**](https://javadoc.io/static/org.firstinspires.ftc/RobotCore/8.1.1/index.html?overview-summary.html) does provide **some power management** relating to servos.  Namely, you can **disable** and **re-enable** all servos on a **servo controller**, or an **individual servo**.   A "servo controller" covers the entire set of 6 ports on a REV Control Hub or a single REV Expansion Hub.
+
+**Note that "Disabled" here does not necessarily mean "de-energized".**
+
+"Energized" means **+5V is supplied** to the pair of red-coded and black-coded pins.  "De-energized" means **zero voltage** is measured across those pins.
+
+"Disabled" here means that the third, white-coded pin supplies no PWM signal.  Without that signal, the servo cannot move to or hold a position.  The servo spline or horn can easily be rotated by hand,without powered resistance.  This is possible even when the servo port is energized.
+
+If your interest is to eliminate any possible residual, unnecessary or rogue current draw by a servo port, you might prefer the **de-energized** state.  However the FTC SDK offers more direct control over the **Disabled** state.
+
+<p align="right"><i>[[Return to Top|https://github.com/WestsideRobotics/FTC-Power-Monitoring/wiki#FTC-Power-Monitoring]]</i><p>
+
 ## Disabling Servos - Blocks
-
-The FTC [**SDK**](https://javadoc.io/static/org.firstinspires.ftc/RobotCore/8.1.1/index.html?overview-summary.html) does provide **some power management** relating to servos.  Namely, you can disconnect and reconnect all electrical power from a **servo controller**, or from an **individual servo**.
-
-This eliminates possible residual, unnecessary or rogue servo draw, preserving all available battery power only for devices needing it.
-
-<i>**Before attempting to use these commands, read the section below called "Disabling Servos - Behavior".**  These methods follow a complex logic that requires careful attention.</i>
 
 In FTC Blocks, look under Actuators, ServoController.
 
 <p align="center">[[https://github.com/WestsideRobotics/FTC-Power-Monitoring/wiki/images/200-Blocks-servo-disable.png]]</p>
 
-The `pwmDisable` Block removes the electrical power from all servos on the servo controller (Control Hub in this example).  Any configured Expansion Hub would appear in the drop-down menu, to disable the servos on that Hub.
+The `pwmDisable` Block disables all servos on the servo controller (Control Hub in this example).  Any configured Expansion Hub would appear in the drop-down menu, to disable the servos on that Hub.
 
 The other related Blocks work as follows:
 
-- `pwmEnable` supplies electrical power to those servos
+- `pwmEnable` enables all servos on the servo controller
 
 - `PwmStatus` returns one of these values: DISABLED, ENABLED, or MIXED
 
+Note this status applies to the **entire** servo controller, so a very common status will be MIXED: some enabled and some disabled.
+
+<i>**Before attempting to use these commands, read the section below called "Disabling Servos - Behavior".**  These methods follow a complex logic that requires careful attention.</i>
 
 <p align="right"><i>[[Return to Top|https://github.com/WestsideRobotics/FTC-Power-Monitoring/wiki#FTC-Power-Monitoring]]</i><p>
 
 ## Disabling Servos - Java
 
 This section describes the Java version of the previous section's Blocks.
-
-<i>**Before attempting to use these commands, read the section below called "Disabling Servos - Behavior".**  These methods follow a complex logic that requires careful attention.</i>
 
 In Java, add this interface (like a class) to your import statements:
 
@@ -319,6 +328,8 @@ myServoStatus = myExpansionHub2ServoController.getPwmStatus();
 
 This status can also be displayed as Telemetry text.
 
+<i>**Before attempting to use these commands, read the following section called "Disabling Servos - Behavior".**  These methods follow a complex logic that requires careful attention.</i>
+
 <p align="right"><i>[[Return to Top|https://github.com/WestsideRobotics/FTC-Power-Monitoring/wiki#FTC-Power-Monitoring]]</i><p>
 
 ## Disabling Servos - Behavior
@@ -329,15 +340,22 @@ Actually, these Blocks and Java commands operate in a **very particular way**, n
 
 <p align="center">[[https://github.com/WestsideRobotics/FTC-Power-Monitoring/wiki/images/250-servo-tooltips.png]]</p>
 
-**Calling `pwmDisable`** does de-energize or remove electrical power from all servos on that controller (0V across the red- and black-coded pins), **until the next command to "set servo Position"**.  At that moment:
+<p align="center">[[https://github.com/WestsideRobotics/FTC-Power-Monitoring/wiki/images/260-Javadocs-servos.png]]</p>
+
+
+**Calling `pwmDisable`** does fully de-energize or remove electrical power from all servos on that controller (zero Volts across the red- and black-coded pins), **until the next command to "set servo Position"**.  Upon that command:
+
 - all servo ports, configured or not, receive +5V across the red- and black-coded pins
+
 - only the commanded servo is no longer "disabled"; it moves and holds as directed
+
 - the non-commanded servos remain "disabled" (without PWM signal, axle moves freely)
+
 - `PwmStatus` changes from DISABLED to MIXED
 
-Namely, the complete set of servos on that controller now contains a "mix" of enabled and disabled servos.  Never mind that the "disabled" servos might be empty servo ports (!).
+Namely, the complete set of servos on that controller now contains a "mix" of enabled and disabled servos.  Note that the "disabled" servos might be **empty servo ports**.
 
-So, there is a distinction between "energized" (+5V supplied) and "enabled" (+5V and PWM).  When all are disabled and de-energized under `pwmDisable`, one command energizes all, but enables and moves only the commanded servo.
+Again, there is a distinction between "energized" (+5V supplied) and "enabled" (+5V and PWM signal).  When all are disabled and de-energized under `pwmDisable`, one command energizes all, but enables and moves only the commanded servo.
 
 **Calling `pwmEnable`** is harder to characterize.  At that moment:
 
@@ -373,11 +391,24 @@ This complex behavior **must be characterized** rather than generalized.  Test a
 
 <p align="right"><i>[[Return to Top|https://github.com/WestsideRobotics/FTC-Power-Monitoring/wiki#FTC-Power-Monitoring]]</i><p>
 
-## Disable One Servo
+## Disable One Servo - Introduction
 
-The FTC [**SDK**](https://javadoc.io/static/org.firstinspires.ftc/RobotCore/8.1.1/index.html?overview-summary.html) provides the ability (in Java) to **de-energize** or **energize** a single servo.  As noted above, this does not exactly correspond to "disabled" and "enabled".
+The FTC SDK provides the ability (in Java) to Disable or Enable a **single servo**. 
 
 <i>To make this available in FTC Blocks, you can easily make **custom myBlocks** using OnBot Java.  Learn more at [**this tutorial**](http://ftc-docs.firstinspires.org/programming_resources/shared/myblocks/index.html).</i>
+
+As noted above, Disabled does not mean "de-energized".  A servo port may have +5V across its red- and black-coded pins, but have no PWM command and thus does not move to or hold a position.
+
+Warning: the [**Javadocs**](https://javadoc.io/static/org.firstinspires.ftc/RobotCore/8.1.1/index.html?overview-summary.html) uses language that is **not the same** as for multiple servos.
+
+<p align="center">[[https://github.com/WestsideRobotics/FTC-Power-Monitoring/wiki/images/280-Javadocs-one-servo.png]]</p>
+
+The term "energize the PWM" does not mean "energize the port" or "only provide +5V".  It means "provide a PWM signal", for which we are using the term Enable.
+
+<p align="right"><i>[[Return to Top|https://github.com/WestsideRobotics/FTC-Power-Monitoring/wiki#FTC-Power-Monitoring]]</i><p>
+
+## Disable One Servo - Java
+
 
 In Java, add this class to your import statements:
 
@@ -411,6 +442,37 @@ isMyTestServoEnabled = myTestServo.isPwmEnabled();
 ```
 
 This status (True or False) can also be displayed as Telemetry text.
+
+<i>**Before attempting to use these commands, read the following section called "Disable One Servo - Behavior".**  These methods follow a particular logic that requires careful attention.</i>
+
+
+<p align="right"><i>[[Return to Top|https://github.com/WestsideRobotics/FTC-Power-Monitoring/wiki#FTC-Power-Monitoring]]</i><p>
+
+## Disable One Servo - Behavior
+
+This `ServoImplEx` class can provide the basic expected behavior.  With multiple servos under active command, each can be independently disabled without disabling the remaining active servos.  Each can also be re-enabled, without re-enabling other disabled servos.  
+
+Other aspects of this class' behavior deserve some description, as follows.
+
+At the start of an OpMode containing no servo command and no calls to `setPwmEnable()`, every servo port begins and remains de-energized and has a default status of Disabled.  Namely, `isPwmEnabled()` returns `false`.
+
+Calling `setPwmDisable()` has no effect at this point.
+
+Then calling `setPwmEnable()`, there are two scenarios:
+
+1. If the servo **was not previously commanded** during the present work session (from any OpMode), its status briefly changes to Enabled (boolean returns `true`), but that servo port remains de-energized.  Within 1 second, the status reverts to Disabled, presumably because that port has not yet received any command.
+
+2. However, if a servo **was previously commanded** during the present work session (from any OpMode), all ports (configured or not) are energized, and that servo moves to and holds that previous position -- again, without a "set servo Position" command in the current OpMode!  We call this a **"phantom" command**.  Now that port's status changes to and remains Enabled.
+
+Then calling `setPwmDisable()` again for that same servo port, its status changes to Disabled and **all servo ports are de-energized**.  On one hand, this is unexpected for a **single-servo** disable method.  On the other hand, this call simply returns the servo controller to its previous state, where all ports were de-energized.
+The above cycle can be repeated, with the same results.
+
+Now consider actually commanding the servo at OpMode Start -- a good practice in most cases.  It does move, and its default status is now Enabled.  All the other ports are **energized**, with status Disabled (if configured).  Again, "energized" does not mean Enabled.
+
+Then calling `setPwmDisable()` for that servo port, its status changes to Disabled and **all servo ports are de-energized**.  Again, this is unexpected for a **single-servo** disable method.  Now this call is **not** returning the servo controller to its previous state, where all ports were energized.
+
+**Bottom line:** your servo arrangement and usage require extensive testing of these methods. 
+The behavior of this class **must be characterized** rather than generalized.  Test and document every scenario of your servos' use and history.  With this effort, you **can** disable individual servo ports and potentially free up extra power.
 
 <p align="right"><i>[[Return to Top|https://github.com/WestsideRobotics/FTC-Power-Monitoring/wiki#FTC-Power-Monitoring]]</i><p>
 
