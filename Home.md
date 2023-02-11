@@ -5,9 +5,9 @@
 <i>2-7-2023 preliminary draft
 
 ## Introduction
-This article describes FTC programming features to monitor the robot's electrical load.
+This article describes FTC programming features for monitoring a robot's electrical load.
 
-**Robot power consumption** deserves more attention, with the growing popularity of high-torque servos, low-geared drive motors, holonomic wheels, and generally reaching for peak hardware performance.
+**Robot power consumption** deserves more attention, with the growing popularity of low-geared drive motors, holonomic wheels, high-torque servos, and generally reaching for peak hardware performance.
 
 Drawing high power can cause temporary circuit overload, with symptoms that **may appear** as code interruption, loss of Wi-Fi communication, electrostatic discharge (ESD), device malfunction, etc.
 
@@ -111,7 +111,7 @@ In FTC Blocks, look under Actuators, DcMotor, Extended.
 
 The `getCurrent()` Block reads the current draw of the specified DC motor.
 
-The three other related Blocks allow you to set (and read) a **current limit**, above which the Boolean `isOverCurrent` changes from False to True.  This is a convenient way to identify when a motor is working "too hard".
+The three other related Blocks allow you to set (and read) a **Current Alert** or limit, above which the Boolean `isOverCurrent` changes from False to True.  This is a convenient way to identify when a motor is working "too hard".
 
 You are welcome to create your own custom thresholds using Variables.
 
@@ -160,7 +160,7 @@ Actual usage in an OpMode might look like this:
 ```java
 myTestMotor.setCurrentAlert​(0.200, CurrentUnit.AMPS);
 
-telemetry.addData("Test motor current alert (Amps)", myTestMotor.getCurrentAlert(CurrentUnit.AMPS));
+telemetry.addData("myTestMotor current alert (Amps)", myTestMotor.getCurrentAlert(CurrentUnit.AMPS));
 telemetry.addData("Is test motor current over the alert limit?", myTestMotor.isOverCurrent());
 telemetry.update();
 ```
@@ -195,6 +195,8 @@ The [goBILDA servo](https://www.gobilda.com/2000-series-dual-mode-servo-25-3-spe
 
 That servo draws 2500 mA at 6.0V.  The REV Control and Expansion Hubs provide 5.0V at the [**servo ports**](https://docs.revrobotics.com/duo-control/control-system-overview/control-hub-basics#servo-port-specifications).  So you can estimate this servo's **peak current draw as 2100-2200 mA**.
 
+<i>The REV [Servo Power Module](https://www.revrobotics.com/rev-11-1144/) provides <b>6.0V</b> to each servo port.</i>
+
 Note that **each pair** of REV Hub servo ports provides 2.0 Amps.  So, even one goBILDA servo can overload a port pair (i.e. ports 0-1, 2-3 and 4-5).  Two such servos at stall, on the same port pair, is a danger to be avoided.
 
 Again: place each heavily loaded servo on its own REV Hub port pair, when possible.
@@ -228,11 +230,13 @@ Do you **need** to operate at stall?  You may think so, for example, when grabbi
 
 The FTC [**SDK**](https://javadoc.io/static/org.firstinspires.ftc/RobotCore/8.1.1/index.html?overview-summary.html) does provide **some power management** relating to servos.  Namely, you can **disable** and **re-enable** all servos on a **servo controller**, or an **individual servo**.   A "servo controller" covers the entire set of 6 ports on a REV Control Hub or a single REV Expansion Hub.
 
+This article describes behavior for **conventional analog servos** plugged directly into a Control Hub or Expansion Hub.  Behavior will be different, of course, for Continuous Rotation (CR) servos controlled by Power (or speed), not by Position.  And some **digital servos** have a "fail-safe" or similar feature, where the servo tries to move to its **last commanded position** if the PWM signal is lost.  This feature may be permanent or can be toggled on/off with a programming device -- teams should learn and manage this behavior, to avoid serious problems.
+
 **Note that "Disabled" here does not necessarily mean "de-energized".**
 
 "Energized" means **+5V is supplied** to the pair of red-coded and black-coded pins.  "De-energized" means **zero voltage** is measured across those pins.
 
-"Disabled" here means that the third, white-coded pin supplies no PWM signal.  Without that signal, the servo cannot move to or hold a position.  The servo spline or horn can easily be rotated by hand,without powered resistance.  This is possible even when the servo port is energized.
+"Disabled" here means that the third, white-coded pin supplies **no PWM signal**.  Without that signal, an analog servo cannot move to or hold a position.  The servo spline or horn can easily be rotated by hand, without powered resistance.  This "limp" state is possible even when the servo port is energized.
 
 If your interest is to eliminate any possible residual, unnecessary or rogue current draw by a servo port, you might prefer the **de-energized** state.  However the FTC SDK offers more direct control over the **Disabled** state.
 
@@ -391,6 +395,18 @@ This complex behavior **must be characterized** rather than generalized.  Test a
 
 <p align="right"><i>[[Return to Top|https://github.com/WestsideRobotics/FTC-Power-Monitoring/wiki#FTC-Power-Monitoring]]</i><p>
 
+## Digital Servos
+
+The above warnings are particularly important for **digital servos**, which may try to move to the **last commanded position** upon loss of PWM signal.  This is possible only if voltage is still applied across its red- and black-coded pins.
+
+As described above, a **disabled** servo port may still be **energized**, allowing a digital servo to consume energy as it tries to move to and hold a position -- **potentially at stall**.
+
+Also, the REV [Servo Power Module](https://www.revrobotics.com/rev-11-1144/) (SPM) provides its 6.0V to all servo ports **at all times**.  The FTC SDK provides no methods for de-energizing the SPM output ports.
+
+<i>Not surprisingly, it is common for FTC teams to burn out (expensive) digital servos on the SPM.</i>
+
+<p align="right"><i>[[Return to Top|https://github.com/WestsideRobotics/FTC-Power-Monitoring/wiki#FTC-Power-Monitoring]]</i><p>
+
 ## Disable One Servo - Introduction
 
 The FTC SDK provides the ability (in Java) to Disable or Enable a **single servo**. 
@@ -399,7 +415,7 @@ The FTC SDK provides the ability (in Java) to Disable or Enable a **single servo
 
 As noted above, Disabled does not mean "de-energized".  A servo port may have +5V across its red- and black-coded pins, but have no PWM command and thus does not move to or hold a position.
 
-Warning: the [**Javadocs**](https://javadoc.io/static/org.firstinspires.ftc/RobotCore/8.1.1/index.html?overview-summary.html) uses language that is **not the same** as for multiple servos.
+Warning: the [**Javadocs**](https://javadoc.io/static/org.firstinspires.ftc/RobotCore/8.1.1/index.html?overview-summary.html) uses single-servo language that is **not the same** as for multiple servos.
 
 <p align="center">[[https://github.com/WestsideRobotics/FTC-Power-Monitoring/wiki/images/280-Javadocs-one-servo.png]]</p>
 
@@ -474,6 +490,8 @@ Then calling `setPwmDisable()` for that servo port, its status changes to Disabl
 **Bottom line:** your servo arrangement and usage require extensive testing of these methods. 
 The behavior of this class **must be characterized** rather than generalized.  Test and document every scenario of your servos' use and history.  With this effort, you **can** disable individual servo ports and potentially free up extra power.
 
+The section above called [["Digital Servos"|https://github.com/WestsideRobotics/FTC-Power-Monitoring/wiki#Digital-Servos]] warns about movement and stall dangers, when a servo port is Disabled but still energized.  Note that the REV Servo Power Module's ports are always energized.
+
 <p align="right"><i>[[Return to Top|https://github.com/WestsideRobotics/FTC-Power-Monitoring/wiki#FTC-Power-Monitoring]]</i><p>
 
 ## Current Limits
@@ -497,7 +515,7 @@ Exceeding these limits can burn out motors and servos, and cause permanent damag
 
 This article described FTC programming features to monitor the robot's electrical load.
 
-**Robot power consumption** deserves more attention, with the growing popularity of high-torque servos, low-geared drive motors, holonomic wheels, and generally reaching for peak hardware performance.
+**Robot power consumption** deserves more attention, with the growing popularity of low-geared drive motors, holonomic wheels, high-torque servos, and generally reaching for peak hardware performance.
 
 This article barely touches the larger topic of FTC power management.  But now you have some tools to begin learning more about your robot and avoiding electrical overload, disconnects, slow response, robot damage, and general loss of control.
 
@@ -523,6 +541,8 @@ Beyond avoiding overload and fruitless troubleshooting, you can manage and **opt
 
 The following three sections are (very) optional. They are added here only for completeness, for those who may notice the FTC [**Javadocs**](https://javadoc.io/static/org.firstinspires.ftc/RobotCore/8.1.1/index.html?overview-summary.html)  mention other SDK features relating to motor and servo power.
 
+These sections don't discuss tested behaviors.  The above descriptions may or may not apply here; do your own validation.
+
 <p align="right"><i>[[Return to Top|https://github.com/WestsideRobotics/FTC-Power-Monitoring/wiki#FTC-Power-Monitoring]]</i><p>
 
 ## <i>Motor Current (alternate)</i>
@@ -530,6 +550,8 @@ The following three sections are (very) optional. They are added here only for c
 This section is optional, since you typically know the **configured name** of each motor, and prefer to address each motor by that name.
 
 But suppose you didn't.  The FTC SDK allows programming at the level of the **motor controller**, rather than a single motor.
+
+<i>Why might you not know the motor names?  Perhaps your code is supporting multiple teams using different configuration files.  The motor ports are the same, but device names are different.</i>
 
 In Java, add this interface:
 
@@ -569,7 +591,7 @@ Under this interface, you **don't use specific motor object names** when calling
 testMotorCurrent = myMotorController.getMotorCurrent(0, CurrentUnit.AMPS);
 ```
 
-Here the **motor port 0** was specified, as the first parameter.
+Here the **motor port 0** was specified, as the first parameter, of type `int` (integer).
 
 <p align="right"><i>[[Return to Top|https://github.com/WestsideRobotics/FTC-Power-Monitoring/wiki#FTC-Power-Monitoring]]</i><p>
 
@@ -578,6 +600,8 @@ Here the **motor port 0** was specified, as the first parameter.
 This section is optional, since you typically know the **configured name** of each servo, and prefer to address each servo by that name.
 
 But suppose you didn't.  The FTC SDK allows single-servo control at the level of the **servo controller**, using the servo's port number instead of its name.
+
+<i>Why might you not know the servo names?  Perhaps your code is supporting multiple teams using different configuration files.  The servo ports are the same, but device names are different.</i>
 
 In Java, add this interface:
 
@@ -612,7 +636,7 @@ myServoController.setServoPwmDisable​(0);
 myServoController.setServoPwmEnable​(0);
 ```
 
-Here the **servo port 0** was specified, as the only parameter.  The parameter type is `int` (integer).
+Here the **servo port 0** was specified, as the only parameter, of type `int` (integer).
 
 To store that servo's enabled status, declare and use a variable of this type:
 
@@ -638,7 +662,7 @@ testMotorCurrent = ((DcMotorEx) myTestMotor).getCurrent(CurrentUnit.AMPS);
 The `(DcMotorEx)` expression temporarily redefines, or "casts", myTestMotor as type `DcMotorEx`.  The motor was previously declared as type `DcMotor`. 
  This **type cast** allows one-time access to the extended method `getCurrent()`.
 
-<i>For historical FTC reasons, type casting was once recommended, as noted in the relevant [Javadoc](https://javadoc.io/static/org.firstinspires.ftc/RobotCore/8.1.1/index.html?overview-summary.html) comment, now outdated:</i>
+<i>For historical FTC reasons, type casting was once recommended, as noted in this [Javadoc](https://javadoc.io/static/org.firstinspires.ftc/RobotCore/8.1.1/index.html?overview-summary.html) comment, now outdated:</i>
 
 > <i>"The **DcMotorEx interface** is typically used as a second interface on an object whose primary interface is DcMotor. To access it, cast your DcMotor object to DcMotorEx."</i>
 
