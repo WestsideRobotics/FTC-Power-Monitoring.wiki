@@ -403,7 +403,7 @@ As described above, a **disabled** servo port may still be **energized**, allowi
 
 Also, the REV [Servo Power Module](https://www.revrobotics.com/rev-11-1144/) (SPM) provides its 6.0V to all servo ports **at all times**.  The FTC SDK provides no methods for de-energizing the SPM output ports.
 
-<i>Not surprisingly, it is common for FTC teams to burn out (expensive) digital servos on the SPM.</i>
+<i>Not surprisingly, it is common for FTC teams to burn out (expensive) digital servos on the SPM.  The behaviors described in this article may help explain how this can happen.</i>
 
 <p align="right"><i>[[Return to Top|https://github.com/WestsideRobotics/FTC-Power-Monitoring/wiki#FTC-Power-Monitoring]]</i><p>
 
@@ -517,7 +517,9 @@ This article described FTC programming features to monitor the robot's electrica
 
 **Robot power consumption** deserves more attention, with the growing popularity of low-geared drive motors, holonomic wheels, high-torque servos, and generally reaching for peak hardware performance.
 
-This article barely touches the larger topic of FTC power management.  But now you have some tools to begin learning more about your robot and avoiding electrical overload, disconnects, slow response, robot damage, and general loss of control.
+The SDK's servo power features follow logic that requires careful **testing and characterization**.  Special risks may exist for users of **digital servos** and the REV Servo Power Module.
+
+This article barely touches the larger topic of FTC power management.  But now you have some tools to begin learning more about your robot and **avoiding electrical overload**, disconnects, slow response, robot damage, and general loss of control.
 
 Beyond avoiding overload and fruitless troubleshooting, you can manage and **optimize robot performance**, by demanding all the output your devices can safely provide, when needed.
 
