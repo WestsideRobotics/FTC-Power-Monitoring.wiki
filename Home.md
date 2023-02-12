@@ -173,7 +173,7 @@ If you need more than one alert level for a particular motor, use your own varia
 
 ## Datalogging Motor Power
 
-Motor loads change quickly, often faster than the human eye can observe its causes and electrical effects.  Datalogging is a powerful tool for evaluation, and easy to implement in FTC.  More information is available at [**this tutorial**](https://github.com/FIRST-Tech-Challenge/FtcRobotController/wiki/Datalogging).
+Motor loads change quickly, often faster than the human eye can observe its causes and electrical effects.  **Datalogging** is a powerful tool for evaluation, and easy to implement in FTC.  More information is available at [**this tutorial**](https://github.com/FIRST-Tech-Challenge/FtcRobotController/wiki/Datalogging).
 
 <p align="center">[[https://github.com/WestsideRobotics/FTC-Power-Monitoring/wiki/images/120-datalogging.png]]</p>
 
@@ -187,7 +187,7 @@ With datalogging, there's much less guesswork.  **Now that's power!**
 
 ## Servo Stall Current
 
-The FTC [**SDK**](https://javadoc.io/static/org.firstinspires.ftc/RobotCore/8.1.1/index.html?overview-summary.html) does **not** provide the current draw of a servo, but see "Disabling Servos" below.  Instead you could estimate its maximum draw, from the manufacturer's specifications.
+The FTC [**SDK**](https://javadoc.io/static/org.firstinspires.ftc/RobotCore/8.1.1/index.html?overview-summary.html) does **not** provide the current draw of a servo, but see "Disabling Servos" below.  Instead you could estimate its **maximum draw**, from the manufacturer's specifications.
 
 <p align="center">[[https://github.com/WestsideRobotics/FTC-Power-Monitoring/wiki/images/150-servo-specs.png]]</p>
 
@@ -236,13 +236,13 @@ This article describes behavior for **conventional analog servos** plugged direc
 
 "Energized" means **+5V is supplied** to the pair of red-coded and black-coded pins.  "De-energized" means **zero voltage** is measured across those pins.
 
-"Disabled" here means that the third, white-coded pin supplies **no PWM signal**.  Without that signal, an analog servo cannot move to or hold a position.  The servo spline or horn can easily be rotated by hand, without powered resistance.  This "limp" state is possible even when the servo port is energized.
+"Disabled" here means that the third, white-coded pin supplies **no PWM signal**.  Without that signal, an analog servo cannot move to or hold a position.  The servo spline or horn can be rotated by hand, without powered resistance.  This "limp" state is possible even when the servo port is energized.
 
 If your interest is to eliminate any possible residual, unnecessary or rogue current draw by a servo port, you might prefer the **de-energized** state.  However the FTC SDK offers more direct control over the **Disabled** state.
 
 <p align="right"><i>[[Return to Top|https://github.com/WestsideRobotics/FTC-Power-Monitoring/wiki#FTC-Power-Monitoring]]</i><p>
 
-## Disabling Servos - Blocks
+## Disabling Servos (FTC Blocks)
 
 In FTC Blocks, look under Actuators, ServoController.
 
@@ -262,7 +262,7 @@ Note this status applies to the **entire** servo controller, so a very common st
 
 <p align="right"><i>[[Return to Top|https://github.com/WestsideRobotics/FTC-Power-Monitoring/wiki#FTC-Power-Monitoring]]</i><p>
 
-## Disabling Servos - Java
+## Disabling Servos (Java)
 
 This section describes the Java version of the previous section's Blocks.
 
@@ -481,6 +481,7 @@ Then calling `setPwmEnable()`, there are two scenarios:
 2. However, if a servo **was previously commanded** during the present work session (from any OpMode), all ports (configured or not) are energized, and that servo moves to and holds that previous position -- again, without a "set servo Position" command in the current OpMode!  We call this a **"phantom" command**.  Now that port's status changes to and remains Enabled.
 
 Then calling `setPwmDisable()` again for that same servo port, its status changes to Disabled and **all servo ports are de-energized**.  On one hand, this is unexpected for a **single-servo** disable method.  On the other hand, this call simply returns the servo controller to its previous state, where all ports were de-energized.
+
 The above cycle can be repeated, with the same results.
 
 Now consider actually commanding the servo at OpMode Start -- a good practice in most cases.  It does move, and its default status is now Enabled.  All the other ports are **energized**, with status Disabled (if configured).  Again, "energized" does not mean Enabled.
