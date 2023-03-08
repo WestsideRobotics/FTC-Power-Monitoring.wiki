@@ -2,7 +2,9 @@
 
 # FTC Power Monitoring
 
-<i>2-7-2023 preliminary draft
+<i>2-7-2023 preliminary draft</i>
+
+<i>3-7-2023 appended sections on Total Current and Servo Bus Current</i>
 
 ## Introduction
 This article describes FTC programming features for monitoring a robot's electrical load.
@@ -18,6 +20,8 @@ Electrical Power is the product of Voltage and Current:
 <p align="center"><i><b>P (Watts) = Voltage (Volts) x Current (Amps)</b></i></p>
 
 To monitor power, you can separately monitor or estimate the **voltage** and **current** levels.
+
+<i>After this article's Summary are sections on optional SDK features: Total Current, Servo Bus Current, and Alternate Interfaces.</i>
 
 <p align="right"><i>[[Return to Top|https://github.com/WestsideRobotics/FTC-Power-Monitoring/wiki#FTC-Power-Monitoring]]</i><p>
 
@@ -523,6 +527,8 @@ The SDK's servo power features follow logic that requires careful **testing and 
 This article barely touches the larger topic of FTC power management.  But now you have some tools to begin learning more about your robot and **avoiding electrical overload**, disconnects, slow response, robot damage, and general loss of control.
 
 Beyond avoiding overload and fruitless troubleshooting, you can manage and **optimize robot performance**, by demanding all the output your devices can safely provide, when needed.
+
+<i>Scroll down for sections on optional SDK features: Total Current, Servo Bus Current, and Alternate Interfaces.</i>
 
 <p align="right"><i>[[Return to Top|https://github.com/WestsideRobotics/FTC-Power-Monitoring/wiki#FTC-Power-Monitoring]]</i><p>
 
