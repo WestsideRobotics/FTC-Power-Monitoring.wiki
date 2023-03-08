@@ -540,6 +540,87 @@ Beyond avoiding overload and fruitless troubleshooting, you can manage and **opt
 
 =================
 
+## <i>Total Current</i>
+
+The FTC SDK does provide a Java method for reading the **overall current draw** of the robot.  It has limitations (described below), and so is placed here **after** the main article above.  Brave readers: continue.
+
+Place the following lines of code in your program, each in its appropriate section:
+
+```java
+import com.qualcomm.hardware.lynx.LynxModule;
+
+LynxModule myRevHub; 
+double totalCurrent;  
+
+myRevHub = hardwareMap.get(LynxModule.class, "Control Hub");
+
+totalCurrent = myRevHub.getCurrent(CurrentUnit.AMPS); 
+```
+
+Use any other names you prefer, instead of `myRevHub` and `totalCurrent`.  Also, `Control Hub` can be replaced with the configured name of an Expansion Hub.
+
+To make this available in FTC Blocks, you can easily make a **custom myBlock** using OnBot Java.  Learn more at [**this tutorial**](http://ftc-docs.firstinspires.org/programming_resources/shared/myblocks/index.html).
+
+<i>Side notes: "Lynx Module" refers to the circuit board of a REV Expansion Hub.  Remember that each REV Control Hub contains a built-in Expansion Hub.  So, the above method provides the total current for either type of REV Hub.  Internally, this value is called `BATTERY_CURRENT`.</i>
+
+This method gives **current values that are repeatable**, but should not be used directly without further study.  FTC electrical measurements are complicated by the use of **Pulse Width Modulation (PWM)** for servos and DC motors.  Under PWM, full power is applied to the device for **short timed periods**, creating the effect of constant partial power.
+
+<p align="center">[[https://github.com/WestsideRobotics/FTC-Power-Monitoring/wiki/images/400-Pulse-Width-Modulation.png]]</p>
+
+The Lynx `getCurrent()` method provides values that don't exactly agree with readings from an in-line ammeter (current meter), and often are significantly below the sum of individual device currents.  These differences may relate to the PWM "square wave" timing, varying internal algorithms, and/or Lynx firmware bugs.
+
+As with the servo disabling features above, extensive testing with your specific hardware configuration may allow **characterization** of `getCurrent()`, in your efforts to manage robot power consumption.
+
+<p align="right"><i>[[Return to Top|https://github.com/WestsideRobotics/FTC-Power-Monitoring/wiki#FTC-Power-Monitoring]]</i><p>
+
+## <i>Servo Bus Current</i>
+
+For **very brave** readers, we now describe a method providing the **total current of the Servo Bus** -- namely all 6 servo ports on a REV Control Hub or Expansion Hub.   This capability is **not documented in the FTC API (Javadocs)**.  This method does give current values that respond to servo load, but should not be used directly without further study.
+
+Place the following lines of code in your Java program, each in its appropriate section:
+
+```java
+import com.qualcomm.hardware.lynx.LynxModule;
+import com.qualcomm.hardware.lynx.commands.core.LynxGetADCCommand;
+import com.qualcomm.hardware.lynx.commands.core.LynxGetADCResponse;
+import com.qualcomm.hardware.lynx.LynxNackException;
+
+LynxModule myRevHub;    
+LynxGetADCCommand.Channel servoChannel;
+LynxGetADCCommand servoCommand;
+LynxGetADCResponse servoResponse;
+double servoBusCurrent; 
+
+myRevHub = hardwareMap.get(LynxModule.class, "Control Hub");
+servoBusCurrent = getServoBusCurrent();
+
+double getServoBusCurrent()
+    {
+        servoChannel = LynxGetADCCommand.Channel.SERVO_CURRENT;
+        servoCommand = new LynxGetADCCommand(myRevHub, servoChannel, LynxGetADCCommand.Mode.ENGINEERING);
+        try
+        {
+            servoResponse = servoCommand.sendReceive();
+            return servoResponse.getValue() / 1000.0;    // return value in Amps
+        }
+        catch (InterruptedException | RuntimeException | LynxNackException e)
+        {
+        }
+        return 999;
+    } 
+```
+
+Use any other names you prefer, instead of `getServoBusCurrent`, `servoBusCurrent` and `myRevHub`.  Also, `Control Hub` can be replaced with the configured name of an Expansion Hub.
+
+To make this available in FTC Blocks, you can easily make a **custom myBlock** using OnBot Java.  Learn more at [**this tutorial**](http://ftc-docs.firstinspires.org/programming_resources/shared/myblocks/index.html).
+
+This `getServoBusCurrent()` method provides values that can jump between low and high, as if sampling a PWM-type power line.  The peak values do increase with servo load, but are significantly higher than readings from in-line ammeters (current meters).  These differences and intermittent behavior may relate to the PWM "square wave" timing, varying internal algorithms, and/or Lynx firmware bugs.
+
+Extensive testing with your specific hardware configuration may allow **characterization** of `getServoBusCurrent()`, in your efforts to manage robot power consumption.
+
+<p align="right"><i>[[Return to Top|https://github.com/WestsideRobotics/FTC-Power-Monitoring/wiki#FTC-Power-Monitoring]]</i><p>
+
+
 ## <i>Alternate Interfaces</i>
 
 The following three sections are (very) optional. They are added here only for completeness, for those who may notice the FTC [**Javadocs**](https://javadoc.io/static/org.firstinspires.ftc/RobotCore/8.1.1/index.html?overview-summary.html)  mention other SDK features relating to motor and servo power.
