@@ -6,6 +6,8 @@
 
 <i>3-7-2023 appended sections on Total Current and Servo Bus Current</i>
 
+<i>3-9-2023 added Servo Current Datalog Example</i>
+
 ## Introduction
 This article describes FTC programming features for monitoring a robot's electrical load.
 
@@ -22,6 +24,8 @@ Electrical Power is the product of Voltage and Current:
 To monitor power, you can separately monitor or estimate the **voltage** and **current** levels.
 
 <i>After this article's Summary are sections on optional SDK features: Total Current, Servo Bus Current, and Alternate Interfaces.</i>
+
+Many thanks to @gearsincorg and @Windwoes for technical guidance.
 
 <p align="right"><i>[[Return to Top|https://github.com/WestsideRobotics/FTC-Power-Monitoring/wiki#FTC-Power-Monitoring]]</i><p>
 
@@ -184,6 +188,8 @@ Motor loads change quickly, often faster than the human eye can observe its caus
 Imagine a chart of motor power consumption, with **time-stamps**, compared to a video of a robot testbed action or sequence (or a  test match).  You can follow along with the action, observing the charted **actual** voltage and motor current, as it happens.
 
 Or, the datalog chart can include time-stamped events or **milestones** posted by your own code (e.g. activating a mechanism).
+
+<i>Also see the section far below, Servo Current Datalog Example.</i>
 
 With datalogging, there's much less guesswork.  **Now that's power!**
 
@@ -623,6 +629,45 @@ To make this available in FTC Blocks, you can easily make a **custom myBlock** u
 This `getServoBusCurrent()` method provides values that can jump between low and high, as if sampling a PWM-type power line.  The peak values do increase with servo load, but are significantly higher than readings from in-line ammeters (current meters).  These differences and intermittent behavior may relate to the PWM "square wave" timing, varying internal algorithms, and/or Lynx firmware bugs.
 
 Extensive testing with your specific hardware configuration may allow **characterization** of `getServoBusCurrent()`, in your efforts to manage robot power consumption.
+
+<p align="right"><i>[[Return to Top|https://github.com/WestsideRobotics/FTC-Power-Monitoring/wiki#FTC-Power-Monitoring]]</i><p>
+
+## Servo Current Datalog Example
+
+As noted far above, **Datalogging** is a powerful tool for evaluation, and easy to implement in FTC.  More information is available at [**this tutorial**](https://github.com/FIRST-Tech-Challenge/FtcRobotController/wiki/Datalogging).
+
+For example, here's a datalog chart of servo bus current, with a single conventional servo running against a cushioned stop:
+
+<p align="center">[[https://github.com/WestsideRobotics/FTC-Power-Monitoring/wiki/images/420-Servo-current-chart.png]]</p>
+
+The servo was commanded from position 0 to position 1, in increments of 0.1, each with 250 current readings.  Each yellow mark indicates a fresh `setPosition()` command to the next increment.
+
+This programmed loop ran very fast, with the entire sequence lasting only 4 seconds.  The servo arm reaches the stop and stalls, at about position 0.4.
+
+The chart's Lynx/SDK values (vertical axis, in Amps) seem "too high", compared to an ammeter's peak current reading (1.1 Amps) which roughly agrees with the manufacturer's rated stall current.
+
+For the first few (unobstructed) increments,
+
+- the initial **intermittent** values reflect the PWM nature of servo actuation, including on the power line
+
+- the drop to steady near-zero Amps indicates the servo arm reached the target position
+
+Upon hitting the stop, the servo cannot reach its target position, and applies 100% duty cycle (no drops to zero).  The subsequent slight decline in peak current may reflect increasing temperature as the servo continues to work at stall.
+
+<i>Note: the presence of an in-line ammeter can affect readings of servo current.  The 2022-2023 POWERPLAY Game Manual 1 (RE12) states that voltage and current sensors are allowed, **except** at the output port of a motor or servo controller (for competition).</i>
+
+By studying such datalogs, your team could:
+
+- design mechanisms that avoid servo stall
+
+- optimize the design of grabbers and cushioning
+
+- develop OpModes that detect and react to potential servo overload
+
+- manage and optimize overall robot power consumption
+
+<i>Tip: use ADB to wirelessly transfer datalog files from the Control Hub (or RC phone) to your computer, for fast evaluation.</i>
+
 
 <p align="right"><i>[[Return to Top|https://github.com/WestsideRobotics/FTC-Power-Monitoring/wiki#FTC-Power-Monitoring]]</i><p>
 
