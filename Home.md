@@ -197,9 +197,14 @@ With datalogging, there's much less guesswork.  **Now that's power!**
 
 ## Servo Stall Current
 
-The FTC [**SDK**](https://javadoc.io/static/org.firstinspires.ftc/RobotCore/8.1.1/index.html?overview-summary.html) does **not** provide the current draw of a servo, but see "Disabling Servos" below.  Instead you could estimate its **maximum draw**, from the manufacturer's specifications.
+The FTC [**SDK**](https://javadoc.io/static/org.firstinspires.ftc/RobotCore/8.1.1/index.html?overview-summary.html) does **not** provide the current draw of a individual servo.  Instead, you can estimate the servo's **maximum draw**, as described here.
+
+<i>Other options include [Disabling Servos](https://github.com/WestsideRobotics/FTC-Power-Monitoring/wiki#disabling-servos---introduction) and monitoring 
+[Servo Bus Current](https://github.com/WestsideRobotics/FTC-Power-Monitoring/wiki#servo-bus-current), covered farther below.
 
 <p align="center">[[https://github.com/WestsideRobotics/FTC-Power-Monitoring/wiki/images/150-servo-specs.png]]</p>
+
+Find your servo's specifications, from the manufacturer or reseller; three examples are shown above.
 
 The [goBILDA servo](https://www.gobilda.com/2000-series-dual-mode-servo-25-3-speed/) shown at left, draws 2000 mA (2.0 Amps) **at stall**, when powered by 4.8V.  Stall, or peak current, happens when the servo tries but cannot physically reach a commanded position.
 
