@@ -656,7 +656,24 @@ For the first few (unobstructed) increments,
 
 Upon hitting the stop, the servo cannot reach its target position, and applies 100% duty cycle (no drops to zero).  The subsequent slight decline in peak current may reflect increasing temperature as the servo continues to work at stall.
 
-<i>Note: an in-line ammeter can be helpful, but does affect SDK readings of servo current.  This impact may be greater on the "low" (ground) power line, compared to the "high" (+5V) line.  The 2022-2023 POWERPLAY Game Manual 1 (RE12) states that voltage and current sensors are allowed, **except** at the output port of a motor or servo controller (for competition).</i>
+<i>Note: an in-line ammeter can be helpful, but does affect SDK readings of servo current -- possibly due to its placement on the "low" (ground) power line.  The 2022-2023 POWERPLAY Game Manual 1 (RE12) states that voltage and current sensors are allowed, **except** at the output port of a motor or servo controller (for competition).</i>
+
+<!-- 
+This text does not appear at the published wiki.
+
+Philbot 3-9-2023 Discord
+"With the ammeter in the ground wire, when there is a large current it is actually raising the ground potential at the servo (by the voltage drop across the ammeter current sense resistor).  If this voltage drop becomes significant it may effect how the servo perceives the voltage level on the PWM (input control signal) wire, which may actually cause it to act differently than expected.   Moving the ammeter to the +V supply would just drop the supply voltage a bit without effecting the PWM logic levels."
+
+Westside:
+
+Could not get results from an ammeter on the high line.
+
+1. I tried a combo voltmeter/ammeter which has an extra wire to high (for voltage) and no place to connect the meter's thin black wire (afraid to connect it to servo low power since it's internally connected to thick black wire which is now high).  So that meter was essentially unpowered, but did allow the high line to function, and actually gave the best datalog graph yet.  See below.
+
+2. Then tried the ammeter-only, now with independent power, not the usual shared power.  This allowed the ammeter to work, but would not allow the high line to operate (for running a servo anyway).  So the OpMode would not move the servo.
+
+-->
+
 
 By studying such datalogs, your team could:
 
