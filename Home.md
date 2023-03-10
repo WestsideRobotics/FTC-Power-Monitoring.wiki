@@ -23,9 +23,9 @@ Electrical Power is the product of Voltage and Current:
 
 To monitor power, you can separately monitor or estimate the **voltage** and **current** levels.
 
-<i>After this article's Summary are sections on optional SDK features: Total Current, Servo Bus Current, and Alternate Interfaces.</i>
+Many thanks to [**@gearsincorg**](https://github.com/gearsincorg) and [**@Windwoes**](https://github.com/Windwoes) for their technical input.
 
-Many thanks to @gearsincorg and @Windwoes for technical guidance.
+<i>After this article's Summary are sections on optional SDK features: Total Current, Servo Bus Current, and Alternate Interfaces.</i>
 
 <p align="right"><i>[[Return to Top|https://github.com/WestsideRobotics/FTC-Power-Monitoring/wiki#FTC-Power-Monitoring]]</i><p>
 
@@ -189,7 +189,7 @@ Imagine a chart of motor power consumption, with **time-stamps**, compared to a 
 
 Or, the datalog chart can include time-stamped events or **milestones** posted by your own code (e.g. activating a mechanism).
 
-<i>Also see the section far below, Servo Current Datalog Example.</i>
+<i>Also see the optional section **after** this article's Summary, called [**Servo Current Datalog Example**](https://github.com/WestsideRobotics/FTC-Power-Monitoring/wiki#servo-current-datalog-example).</i>
 
 With datalogging, there's much less guesswork.  **Now that's power!**
 
@@ -554,7 +554,7 @@ Beyond avoiding overload and fruitless troubleshooting, you can manage and **opt
 
 ## <i>Total Current</i>
 
-The FTC SDK does provide a Java method for reading the **overall current draw** of the robot.  It has limitations (described below), and so is placed here **after** the main article above.  Brave readers: continue.
+The FTC SDK does provide a Java method for reading the **overall current draw** of the robot.  It has limitations (described below), and so is placed here **separate from** the main article above.  Brave readers: continue.
 
 Place the following lines of code in your program, each in its appropriate section:
 
@@ -579,15 +579,17 @@ This method gives **current values that are repeatable**, but should not be used
 
 <p align="center">[[https://github.com/WestsideRobotics/FTC-Power-Monitoring/wiki/images/400-Pulse-Width-Modulation.png]]</p>
 
-The Lynx `getCurrent()` method provides values that don't exactly agree with readings from an in-line ammeter (current meter), and often are significantly below the sum of individual device currents.  These differences may relate to the PWM "square wave" timing, varying internal algorithms, and/or Lynx firmware bugs.
+The Lynx `getCurrent()` method provides values that don't exactly agree with readings from an in-line ammeter (current meter), and often are significantly below the sum of individual device currents.  These differences may relate to the PWM "square wave" timing, varying internal algorithms, and/or Lynx firmware behavior.
 
-As with the servo disabling features above, extensive testing with your specific hardware configuration may allow **characterization** of `getCurrent()`, in your efforts to manage robot power consumption.
+As with the servo disabling features above, extensive testing with your specific hardware configuration may allow **characterization** of `getCurrent()`, in your efforts to manage robot power consumption.  Consider the Datalogging example, further below.
 
 <p align="right"><i>[[Return to Top|https://github.com/WestsideRobotics/FTC-Power-Monitoring/wiki#FTC-Power-Monitoring]]</i><p>
 
 ## <i>Servo Bus Current</i>
 
-For **very brave** readers, we now describe a method providing the **total current of the Servo Bus** -- namely all 6 servo ports on a REV Control Hub or Expansion Hub.   This capability is **not documented in the FTC API (Javadocs)**.  This method does give current values that respond to servo load, but should not be used directly without further study.
+For **very brave** readers, we now describe a method providing the **total current of the Servo Bus** -- namely all 6 servo ports on a REV Control Hub or Expansion Hub.
+
+This capability is **not documented in the [**FTC API**](https://javadoc.io/doc/org.firstinspires.ftc) (Javadocs)**.  This method does give current values that respond to servo load, but should not be used directly without further study.
 
 Place the following lines of code in your Java program, each in its appropriate section:
 
@@ -626,7 +628,7 @@ Use any other names you prefer, instead of `getServoBusCurrent`, `servoBusCurren
 
 To make this available in FTC Blocks, you can easily make a **custom myBlock** using OnBot Java.  Learn more at [**this tutorial**](http://ftc-docs.firstinspires.org/programming_resources/shared/myblocks/index.html).
 
-This `getServoBusCurrent()` method provides values that can jump between low and high, as if sampling a PWM-type power line.  The peak values do increase with servo load, but are significantly higher than readings from in-line ammeters (current meters).  These differences and intermittent behavior may relate to the PWM "square wave" timing, varying internal algorithms, and/or Lynx firmware bugs.
+This `getServoBusCurrent()` method provides values that can jump between low and high, as if sampling a PWM-type power line.  The peak values do increase with servo load, but are significantly higher than readings from in-line ammeters (current meters).  These differences and intermittent behavior may relate to the PWM "square wave" timing, varying internal algorithms, and/or Lynx firmware behavior.
 
 Extensive testing with your specific hardware configuration may allow **characterization** of `getServoBusCurrent()`, in your efforts to manage robot power consumption.
 
@@ -654,7 +656,7 @@ For the first few (unobstructed) increments,
 
 Upon hitting the stop, the servo cannot reach its target position, and applies 100% duty cycle (no drops to zero).  The subsequent slight decline in peak current may reflect increasing temperature as the servo continues to work at stall.
 
-<i>Note: the presence of an in-line ammeter can affect readings of servo current.  The 2022-2023 POWERPLAY Game Manual 1 (RE12) states that voltage and current sensors are allowed, **except** at the output port of a motor or servo controller (for competition).</i>
+<i>Note: an in-line ammeter can be helpful, but does affect SDK readings of servo current.  This impact may be greater on the "low" (ground) power line, compared to the "high" (+5V) line.  The 2022-2023 POWERPLAY Game Manual 1 (RE12) states that voltage and current sensors are allowed, **except** at the output port of a motor or servo controller (for competition).</i>
 
 By studying such datalogs, your team could:
 
@@ -666,7 +668,7 @@ By studying such datalogs, your team could:
 
 - manage and optimize overall robot power consumption
 
-<i>Tip: use ADB to wirelessly transfer datalog files from the Control Hub (or RC phone) to your computer, for fast evaluation.</i>
+<i>Tip: use [**ADB**](https://github.com/FIRST-Tech-Challenge/FtcRobotController/wiki/Datalogging-Part-3,-RC-File-Transfer#wireless-adb---set-up) to wirelessly transfer datalog files from the Control Hub (or RC phone) to your computer, for fast evaluation.</i>
 
 
 <p align="right"><i>[[Return to Top|https://github.com/WestsideRobotics/FTC-Power-Monitoring/wiki#FTC-Power-Monitoring]]</i><p>
