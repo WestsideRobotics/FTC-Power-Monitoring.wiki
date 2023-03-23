@@ -846,4 +846,14 @@ The same type cast option exists for the alternate interfaces discussed in the t
 <!-- 
 This text does not appear at the published wiki.
 
+Noah said: to turn off a single servo, cast to PwmControl to use its methods, and/or extend it to Servo and CRServo.  "PwmControl" is an interface, for which the SDK provides ServoImplEx which supports both the Servo and the PwmControl interfaces.
+
+The SDK says "PwmControl is thus found as a second interface on servo objects whose primary interface is Servo or CRServo when the underlying servo controller hardware supports this fine-grained control (not all servo controllers provide such control). To access the PwmControl interface, cast your Servo or CRServo object to PwmControl; however, it is usually prudent to first test whether the cast will succeed by testing using instanceof."
+
+Perhaps casting to the interface would behave differently than using ServoImplEx, which is described above in this article.  But the above comment seems to be from the era of Modern Robotics controllers coexisting with the new REV Expansion Hub.
+
+The comment is also a reminder that CRServoImplEx exists, and could perhaps be added to this article.
+
+The casting option probably works the same way as the DcMotor casting described in the final section.  Thus it could be added to the bullet points there, perhaps as "Servo and ServoImplEx", and "CRServo and CRServoImplEx".
+
 -->
