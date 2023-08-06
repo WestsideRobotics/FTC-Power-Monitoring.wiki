@@ -4,9 +4,11 @@
 
 <i>2-7-2023 preliminary draft</i>
 
-<i>3-7-2023 appended sections on Total Current and Servo Bus Current</i>
+<i>3-7-2023 append sections on Total Current and Servo Bus Current</i>
 
-<i>3-9-2023 added Servo Current Datalog Example</i>
+<i>3-9-2023 add Servo Current Datalog Example</i>
+
+<i>8-6-2023 add link in Motor Current (Java) to Issue 1</i>
 
 ## Introduction
 This article describes FTC programming features for monitoring a robot's electrical load.
@@ -177,6 +179,8 @@ Besides robot protection, this feature could also be **used as a sensor** to det
 
 If you need more than one alert level for a particular motor, use your own variables and Boolean tests.
 
+**Added 8-6-23:**  Further discussion of Motor Current readings can be found at this repo's [**Issue 1**](https://github.com/WestsideRobotics/FTC-Power-Monitoring/issues/1).
+
 <p align="right"><i>[[Return to Top|https://github.com/WestsideRobotics/FTC-Power-Monitoring/wiki#FTC-Power-Monitoring]]</i><p>
 
 ## Datalogging Motor Power
@@ -197,14 +201,9 @@ With datalogging, there's much less guesswork.  **Now that's power!**
 
 ## Servo Stall Current
 
-The FTC [**SDK**](https://javadoc.io/static/org.firstinspires.ftc/RobotCore/8.1.1/index.html?overview-summary.html) does **not** provide the current draw of a individual servo.  Instead, you can estimate the servo's **maximum draw**, as described here.
-
-<i>Other options include [Disabling Servos](https://github.com/WestsideRobotics/FTC-Power-Monitoring/wiki#disabling-servos---introduction) and monitoring 
-[Servo Bus Current](https://github.com/WestsideRobotics/FTC-Power-Monitoring/wiki#servo-bus-current), covered farther below.
+The FTC [**SDK**](https://javadoc.io/static/org.firstinspires.ftc/RobotCore/8.1.1/index.html?overview-summary.html) does **not** provide the current draw of a servo, but see "Disabling Servos" below.  Instead you could estimate its **maximum draw**, from the manufacturer's specifications.
 
 <p align="center">[[https://github.com/WestsideRobotics/FTC-Power-Monitoring/wiki/images/150-servo-specs.png]]</p>
-
-Find your servo's specifications, from the manufacturer or reseller; three examples are shown above.
 
 The [goBILDA servo](https://www.gobilda.com/2000-series-dual-mode-servo-25-3-speed/) shown at left, draws 2000 mA (2.0 Amps) **at stall**, when powered by 4.8V.  Stall, or peak current, happens when the servo tries but cannot physically reach a commanded position.
 
@@ -661,24 +660,7 @@ For the first few (unobstructed) increments,
 
 Upon hitting the stop, the servo cannot reach its target position, and applies 100% duty cycle (no drops to zero).  The subsequent slight decline in peak current may reflect increasing temperature as the servo continues to work at stall.
 
-<i>Note: an in-line ammeter can be helpful, but does affect SDK readings of servo current -- possibly due to its placement on the "low" (ground) power line.  The 2022-2023 POWERPLAY Game Manual 1 (RE12) states that voltage and current sensors are allowed, **except** at the output port of a motor or servo controller (for competition).</i>
-
-<!-- 
-This text does not appear at the published wiki.
-
-Philbot 3-9-2023 Discord
-"With the ammeter in the ground wire, when there is a large current it is actually raising the ground potential at the servo (by the voltage drop across the ammeter current sense resistor).  If this voltage drop becomes significant it may effect how the servo perceives the voltage level on the PWM (input control signal) wire, which may actually cause it to act differently than expected.   Moving the ammeter to the +V supply would just drop the supply voltage a bit without effecting the PWM logic levels."
-
-Westside:
-
-Could not get results from an ammeter on the high line.
-
-1. I tried a combo voltmeter/ammeter which has an extra wire to high (for voltage) and no place to connect the meter's thin black wire (afraid to connect it to servo low power since it's internally connected to thick black wire which is now high).  So that meter was essentially unpowered, but did allow the high line to function, and actually gave the best datalog graph yet.  See below.
-
-2. Then tried the ammeter-only, now with independent power, not the usual shared power.  This allowed the ammeter to work, but would not allow the high line to operate (for running a servo anyway).  So the OpMode would not move the servo.
-
--->
-
+<i>Note: an in-line ammeter can be helpful, but does affect SDK readings of servo current.  This impact may be greater on the "low" (ground) power line, compared to the "high" (+5V) line.  The 2022-2023 POWERPLAY Game Manual 1 (RE12) states that voltage and current sensors are allowed, **except** at the output port of a motor or servo controller (for competition).</i>
 
 By studying such datalogs, your team could:
 
@@ -845,15 +827,5 @@ The same type cast option exists for the alternate interfaces discussed in the t
 
 <!-- 
 This text does not appear at the published wiki.
-
-Noah said: to turn off a single servo, cast to PwmControl to use its methods, and/or extend it to Servo and CRServo.  "PwmControl" is an interface, for which the SDK provides ServoImplEx which supports both the Servo and the PwmControl interfaces.
-
-The SDK says "PwmControl is thus found as a second interface on servo objects whose primary interface is Servo or CRServo when the underlying servo controller hardware supports this fine-grained control (not all servo controllers provide such control). To access the PwmControl interface, cast your Servo or CRServo object to PwmControl; however, it is usually prudent to first test whether the cast will succeed by testing using instanceof."
-
-Perhaps casting to the interface would behave differently than using ServoImplEx, which is described above in this article.  But the above comment seems to be from the era of Modern Robotics controllers coexisting with the new REV Expansion Hub.
-
-The comment is also a reminder that CRServoImplEx exists, and could perhaps be added to this article.
-
-The casting option probably works the same way as the DcMotor casting described in the final section.  Thus it could be added to the bullet points there, perhaps as "Servo and ServoImplEx", and "CRServo and CRServoImplEx".
 
 -->
